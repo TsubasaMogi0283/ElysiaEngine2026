@@ -77,9 +77,9 @@ private:
 	/// </summary>
 	inline static void (MusicSelectScene::* functionTable[])() = {
 		&MusicSelectScene::OpenTransition,
-		& MusicSelectScene::MusicSelect,
-		& MusicSelectScene::Decide,
-		& MusicSelectScene::Return,
+		&MusicSelectScene::MusicSelect,
+		&MusicSelectScene::Decide,
+		&MusicSelectScene::Return,
 
 	};
 
@@ -105,10 +105,7 @@ private:
 	//現在の状態
 	MusicSelectSceneState currentState_ = MusicSelectSceneState::OpenTransition;
 
-
-
 private:
-
 
 	/// <summary>
 	/// 楽曲のジャケット情報
@@ -156,12 +153,20 @@ private:
 	//初期座標Y
 	const float_t JACKET_INITIAL_POSITION_Y_ = 500.0f;
 
+	//アンカーポイント
+	const Vector2<float_t> ANCHOR_POINT_ = { .x = 0.5f,.y = 1.0f };
+
 	//選択時のスケール
 	const float_t SELECTED_SCALE_ = 0.4f;
 	//非選択時のスケール
 	const float_t NO_SELECTED_SCALE_ = SELECTED_SCALE_ / 2.5f;
 	//縮小時間
 	const float_t SCALE_DOWN_TIME_ = 0.75f;
+
+	//決定UIのスケール
+	const float_t DECIDE_SCALE_ = 0.8f;
+	//戻るのスケール
+	const float_t RETURN_SCALE_ = 0.8f;
 private:
 	//選択時のジャケットの位置
 	float_t selectedJacketPositionX_ = 0.0f;
@@ -170,7 +175,6 @@ private:
 	std::vector<ExistMusicScoreData> existMusicScoreDataVector_ = {};
 	//矢印
 	std::array<Arrow, ARRAOW_AMOUNT_> arrowArray_ = {};
-
 	//楽曲のジャケット
 	std::vector<MusicJacket>musicJacketVector_ = {};
 
@@ -183,6 +187,16 @@ private:
 	//楽曲の高速移動で使う
 	bool isLongPush_ = false;
 
+	//決定
+	std::unique_ptr<Elysia::Sprite>decideSprite_ = nullptr;
+	//戻る
+	std::unique_ptr<Elysia::Sprite>backSprite_ = nullptr;
+	//スケールダウンの時間
+	float_t scaleDownTime_ = 0.0f;
+	float_t waitingTime_ = 0.0f;
+
+	//処理終了
+	bool isProcessEnd_ = false;
 
 
 
@@ -193,4 +207,3 @@ private:
 	//選択
 	int32_t selectSEHandle_ = -1;
 };
-

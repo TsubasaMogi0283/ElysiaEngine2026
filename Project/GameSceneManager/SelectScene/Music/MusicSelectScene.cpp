@@ -9,6 +9,7 @@
 #include <TextureManager.h>
 #include <WindowsSetup.h>
 #include <MiniAudio.h>
+#include <Easing.h>
 
 #include <SelectScene/Difficulty/DifficultySelectScene.h>
 
@@ -76,7 +77,7 @@ void MusicSelectScene::Initialize(){
 
 
 		//アンカーポイントの設定
-		musicJacketVector_[i].mainSprite->SetAnchorPoint({ .x = 0.5f,.y = 1.0f });
+		musicJacketVector_[i].mainSprite->SetAnchorPoint(ANCHOR_POINT_);
 
 		//選択されている時
 		if (currentSelectedMusicNumber_ == musicJacketVector_[i].index) {
@@ -89,6 +90,18 @@ void MusicSelectScene::Initialize(){
 		}
 	}
 
+	//決定
+	uint32_t decideTexturehandle = textureManager_->Load("Resources/Sprite/Select/Decide.png");
+	decideSprite_ = Elysia::Sprite::Create(decideTexturehandle);
+	decideSprite_->SetScale({ .x = DECIDE_SCALE_,.y = DECIDE_SCALE_ });
+	decideSprite_->SetAnchorPoint(ANCHOR_POINT_);
+	decideSprite_->SetPosition({ .x = 1150,.y = 700 });
+	//戻る
+	uint32_t backTexturehandle = textureManager_->Load("Resources/Sprite/Select/Back.png");
+	backSprite_ = Elysia::Sprite::Create(backTexturehandle);
+	backSprite_->SetScale({ .x = RETURN_SCALE_,.y = RETURN_SCALE_ });
+	backSprite_->SetAnchorPoint(ANCHOR_POINT_);
+	backSprite_->SetPosition({ .x = 150,.y = 700 });
 
 	//フレーム
 	uint32_t frameTextureHandle = textureManager_->Load("Resources/Sprite/Jacket/DifficultyFrame.png");
@@ -121,6 +134,7 @@ void MusicSelectScene::Initialize(){
 #pragma endregion
 
 	//選択の効果音の読み込み
+	decideSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Deside.wav");
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");
 }
 
@@ -129,9 +143,7 @@ void MusicSelectScene::Update(){
 	//各状態を実行
 	(this->*functionTable[static_cast<size_t>(currentState_)])();
 
-
 	for (uint8_t i = 0u; i < musicJacketVector_.size(); i++) {
-
 		//現在選択中の楽曲からの番号差分
 		int32_t musicDifference=musicJacketVector_[i].index - currentSelectedMusicNumber_;
 
@@ -144,8 +156,8 @@ void MusicSelectScene::Update(){
 	}
 }
 
-
 void MusicSelectScene::DrawSprite(){
+	
 	//矢印
 	for (uint8_t i = 0u; i < ARRAOW_AMOUNT_; i++) {
 		arrowArray_[i].sprite->Draw();
@@ -155,6 +167,12 @@ void MusicSelectScene::DrawSprite(){
 	for (const auto& musicJacketSprite : musicJacketVector_) {
 		musicJacketSprite.mainSprite->Draw();
 	}
+
+	//決定
+	decideSprite_->Draw();
+	//戻る
+	backSprite_->Draw();
+
 }
 
 void MusicSelectScene::OpenTransition(){
@@ -179,7 +197,7 @@ void MusicSelectScene::MusicSelect(){
 
 	//範囲制限
 	currentSelectedMusicNumber_ = std::clamp(currentSelectedMusicNumber_, 0, static_cast<int32_t>(existMusicScoreDataVector_.size()-1));
-
+	//スケールの設定
 	for (uint8_t i = 0u; i < musicJacketVector_.size(); i++) {
 		//選択されている時
 		if (currentSelectedMusicNumber_ == musicJacketVector_[i].index) {
@@ -191,7 +209,6 @@ void MusicSelectScene::MusicSelect(){
 			musicJacketVector_[i].mainSprite->SetScale({ .x = NO_SELECTED_SCALE_,.y = NO_SELECTED_SCALE_ });
 		}
 	}
-	
 
 	// 選択曲が変わったときだけ再生し直す
 	if (currentSelectedMusicNumber_ != playingMusicNumber_) {
@@ -216,23 +233,62 @@ void MusicSelectScene::MusicSelect(){
 
 	//決定
 	if (input_->IsTriggerKey(DIK_RETURN)) {
+		miniAudio_->Play(decideSEHandle_, false);
 		currentState_ = MusicSelectSceneState::Decide;
 	}
 
 	//タイトルへ戻る
 	if (input_->IsTriggerKey(DIK_ESCAPE)) {
-		miniAudio_->Stop(selectScene_->GetExistMusicScoreData()[currentSelectedMusicNumber_].musicHandle);
+		miniAudio_->Play(decideSEHandle_, false);
 		currentState_ = MusicSelectSceneState::Return;
 	}
-
 }
 
 void MusicSelectScene::Decide(){
+
+	//時間の加算
+	scaleDownTime_ += DELTA_TIME_;
+	float_t t = SingleCalculation::InverseLerp(0.0f, SCALE_DOWN_TIME_, scaleDownTime_);
+	t = std::clamp(t, 0.0f, 1.0f);
+	float_t eased = 1.0f - Easing::EaseOutQuart(t);
+	for (const MusicJacket& musicJacket : musicJacketVector_) {
+		//選択されていないものは縮小していく
+		if (!musicJacket.isSelected) {
+			musicJacket.mainSprite->SetScale({ .x = eased * NO_SELECTED_SCALE_,.y = eased* NO_SELECTED_SCALE_ });
+		}
+	}
+
+	//矢印
+	for (uint8_t i = 0u; i < ARRAOW_AMOUNT_; i++) {
+		arrowArray_[i].sprite->SetScale({ .x = eased,.y = eased });
+	}
+
+	//決定
+	decideSprite_->SetScale({ .x = eased* DECIDE_SCALE_ ,.y = eased * DECIDE_SCALE_ });
+	//戻る
+	backSprite_->SetScale({ .x = eased * RETURN_SCALE_,.y = eased * RETURN_SCALE_ });
+
+	//指定時間を超えたら終了
+	if (scaleDownTime_ >= SCALE_DOWN_TIME_) {
+		isProcessEnd_ = true;
+	}
+
 	//難易度選択へ
-	selectScene_->ChangeSelectScene(std::make_unique<DifficultySelectScene>());
+	if (isProcessEnd_) {
+
+		waitingTime_ += DELTA_TIME_;
+		if (waitingTime_ >= 2.0f) {
+			if (selectScene_->GetGameSceneManager()->GetTransition()->SetWhiteFadeIn()) {
+				selectScene_->ChangeSelectScene(std::make_unique<DifficultySelectScene>());
+			}
+		}
+		
+	}
 }
 
 void MusicSelectScene::Return(){
 	//タイトルに戻る設定
 	selectScene_->SetIsToTitle();
+	//止まる
+	miniAudio_->Stop(selectScene_->GetExistMusicScoreData()[currentSelectedMusicNumber_].musicHandle);
 }

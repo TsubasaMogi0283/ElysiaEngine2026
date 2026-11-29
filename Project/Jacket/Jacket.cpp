@@ -17,9 +17,6 @@ Jacket::Jacket() {
 }
 
 void Jacket::Initialize(const std::vector<uint32_t> jacketTextureHandleVector, const uint32_t& frameTextureHandle) {
-
-
-
 	//初期位置
 	const int32_t INITIAL_JACKET_POSITION_X = windowsSetup_->GetClientSize().x / 2;
 	//アセットの初期設定

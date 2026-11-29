@@ -158,12 +158,13 @@ public:
 		return allScoreData_;
 	}
 
-
-
+	/// <summary>
+	/// 現在の難易度を設定
+	/// </summary>
+	/// <param name="difficulty">難易度</param>
 	inline void SetCurrentDifficulty(const Difficulty& difficulty) {
 		this->currentDifficultyNumber_ = difficulty;
 	}
-
 
 private:
 
@@ -200,10 +201,7 @@ private:
 	//ジャケット
 	std::unique_ptr<Jacket>jacket_ = {};
 
-	//決定
-	std::unique_ptr<Elysia::Sprite>decideSprite_ = nullptr;
-	//戻る
-	std::unique_ptr<Elysia::Sprite>backSprite_ = nullptr;
+	
 
 
 	//全ての譜面データ

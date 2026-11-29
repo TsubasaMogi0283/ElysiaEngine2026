@@ -26,7 +26,12 @@ void DifficultySelectScene::Initialize(){
 	for (uint8_t i = 0u;i < static_cast<uint8_t>(Difficulty::Size);i++) {
 
 		isDataExist_[i] = true;
+		if(existData[i].)
+		std::unique_ptr<Elysia::Sprite> jacketSprite = Elysia::Sprite::Create();
+		jacketVector_.push_back(jacketSprite);
 	}
+
+
 
 	//選択の効果音の読み込み
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");

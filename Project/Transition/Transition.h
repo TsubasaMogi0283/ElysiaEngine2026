@@ -49,7 +49,7 @@ public:
 	/// <summary>
 	/// 即開ける
 	/// </summary>
-	void ShortkyOpen();
+	void ShortlyOpen();
 
 	/// <summary>
 	/// トランジションを開けるかどうかを設定
@@ -61,6 +61,19 @@ public:
 	/// </summary>
 	/// <returns></returns>
 	bool SetCloseTransition();
+
+	/// <summary>
+	/// フェードイン(白)
+	/// </summary>
+	/// <returns>完了状態</returns>
+	bool SetWhiteFadeIn();
+
+	/// <summary>
+	/// フェードアウト(白)
+	/// </summary>
+	/// <returns>完了状態</returns>
+	bool SetWhiteFadeOut();
+
 
 private:
 
@@ -74,9 +87,13 @@ private:
 	std::array<std::unique_ptr<Elysia::Sprite>, DIVIDE_NUMBER_> spriteArray_;
 	uint32_t textureHandle_ = 0u;
 
+	//白フェード
+	std::unique_ptr<Elysia::Sprite>whiteFade_ = nullptr;
+	float_t transparency_ = 0.0f;
+	float_t transparencyT_ = 0.0f;
+
 	//横のスケール
 	float_t widthScale_ = 1.0f;
-
 	//高さのスケール
 	float_t heightScale_ = 0.0f;
 	

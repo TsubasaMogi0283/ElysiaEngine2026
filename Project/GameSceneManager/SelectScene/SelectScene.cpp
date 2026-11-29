@@ -58,17 +58,6 @@ void SelectScene::Initialize(){
 	jacket_->Initialize(jacketTextureHandleVector, frameTextureHandle);
 	jacket_->SetDifficulty(static_cast<Difficulty>(currentDifficultyNumber_));
 
-	//決定
-	uint32_t decideTexturehandle = textureManager_->Load("Resources/Sprite/Select/Decide.png");
-	decideSprite_ = Elysia::Sprite::Create(decideTexturehandle);
-	decideSprite_->SetScale({ .x = 0.8f,.y = 0.8f });
-	decideSprite_->SetPosition({ .x = 1050,.y = 500 });
-	//戻る
-	uint32_t backTexturehandle = textureManager_->Load("Resources/Sprite/Select/Back.png");
-	backSprite_ = Elysia::Sprite::Create(backTexturehandle);
-	backSprite_->SetScale({ .x = 0.8f,.y = 0.8f });
-	backSprite_->SetPosition({ .x = 10,.y = 500 });
-
 	//効果音の読み込み
 	decideSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Deside.wav");
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");
@@ -100,7 +89,6 @@ void SelectScene::Update(){
 			gameSceneManager_->ChangeScene("Main");
 			return;
 		}
-		
 	}
 
 	//タイトル
@@ -111,13 +99,10 @@ void SelectScene::Update(){
 			gameSceneManager_->ChangeScene("Title");
 			return;
 		}
-
 	}
 
-
-
 #ifdef _DEBUG
-	ImGui::Begin("テストシーンカメラ");
+	ImGui::Begin("選択シーンカメラ");
 	ImGui::SliderFloat3("回転", &camera_.rotate.x, -3.0f, 3.0f);
 	ImGui::SliderFloat3("座標", &camera_.translate.x, -30.0f, 30.0f);
 	ImGui::End();
@@ -143,8 +128,5 @@ void SelectScene::DrawPostEffect(){
 void SelectScene::DrawSprite(){
 	//各シーンのスプライトの描画
 	baseSelectScene_->DrawSprite();
-	//決定
-	decideSprite_->Draw();
-	//戻る
-	backSprite_->Draw();
+	
 }

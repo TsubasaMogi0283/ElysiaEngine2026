@@ -22,6 +22,9 @@ namespace Elysia {
 	class TextureManager;
 }
 
+/// <summary>
+/// ジャケット情報
+/// </summary>
 struct JacketInformation {
 	//メイン
 	std::unique_ptr<Elysia::Sprite> mainSprite = nullptr;

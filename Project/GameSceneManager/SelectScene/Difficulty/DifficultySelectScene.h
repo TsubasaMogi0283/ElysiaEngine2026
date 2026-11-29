@@ -35,7 +35,8 @@ public:
 private:
 	//難易度格納チェック
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)> isDataExist_ = {};
-
+	//難易度の数だけジャケット用意
+	std::vector<std::unique_ptr<Elysia::Sprite>>jacketVector_ = {};
 
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
