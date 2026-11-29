@@ -31,12 +31,25 @@ public:
 	/// </summary>
 	void Update();
 
+private:
+	/// <summary>
+	/// ジャケット情報
+	/// </summary>
+	struct JacketInformation {
+		//メインジャケット
+		std::unique_ptr<Elysia::Sprite> mainSprite;
+		//フレーム
+		std::unique_ptr<Elysia::Sprite> frameSprite;
+		//難易度
+		Difficulty difficulty = Difficulty::Size;
+	};
+
 
 private:
 	//難易度格納チェック
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)> isDataExist_ = {};
 	//難易度の数だけジャケット用意
-	std::vector<std::unique_ptr<Elysia::Sprite>>jacketVector_ = {};
+	std::vector<JacketInformation>jacketVector_ = {};
 
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;

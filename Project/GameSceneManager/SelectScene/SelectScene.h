@@ -166,6 +166,22 @@ public:
 		this->currentDifficultyNumber_ = difficulty;
 	}
 
+	/// <summary>
+	/// 選択している楽曲の番号を設定
+	/// </summary>
+	/// <param name="number">番号</param>
+	inline void SetSelectedMusicNumber(const int32_t& number) {
+		this->currentSelectedMusicNumber_ = number;
+	}
+
+	/// <summary>
+	/// 選択している番号を取得
+	/// </summary>
+	/// <returns>番号</returns>
+	inline int32_t GetSelectedMusicNumber()const {
+		return currentSelectedMusicNumber_;
+	}
+
 private:
 
 	//入力
@@ -209,7 +225,7 @@ private:
 	//トランジェントが開いているか
 	bool isOpendTransiont_ = false;
 	//現在選択している楽曲の番号
-	uint8_t currentSelectedMusicNumber_ = 0u;
+	int32_t currentSelectedMusicNumber_ = -1;
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
 	//選択した後の待機時間

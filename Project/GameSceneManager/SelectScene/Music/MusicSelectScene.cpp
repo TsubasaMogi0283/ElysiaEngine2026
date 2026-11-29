@@ -233,6 +233,8 @@ void MusicSelectScene::MusicSelect(){
 
 	//決定
 	if (input_->IsTriggerKey(DIK_RETURN)) {
+		selectScene_->SetSelectedMusicNumber(playingMusicNumber_);
+
 		miniAudio_->Play(decideSEHandle_, false);
 		currentState_ = MusicSelectSceneState::Decide;
 	}

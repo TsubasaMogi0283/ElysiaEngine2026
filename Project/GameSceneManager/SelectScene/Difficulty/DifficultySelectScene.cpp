@@ -4,6 +4,7 @@
 #include <GameSceneManager.h>
 #include <Input.h>
 #include <MiniAudio.h>
+#include <TextureManager.h>
 
 #include <Easing.h>
 #include <Color.h>
@@ -14,24 +15,57 @@ DifficultySelectScene::DifficultySelectScene() {
 	input_ = Elysia::Input::GetInstance();
 	//オーディオ
 	miniAudio_ = Elysia::MiniAudio::GetInstance();
+	//テクスチャ管理
+	textureManager_ = Elysia::TextureManager::GetInstance();
 }
 
 void DifficultySelectScene::Initialize(){
 
 	//譜面の格納データを取得
 	std::vector<ExistMusicScoreData> existData = selectScene_->GetExistMusicScoreData();
+	//フレーム
+	uint32_t frameTextureHandle = textureManager_->Load("Resources/Sprite/Jacket/DifficultyFrame.png");
 
 	//格納チェック
 	//そこから表示する難易度を決める
 	for (uint8_t i = 0u;i < static_cast<uint8_t>(Difficulty::Size);i++) {
 
-		isDataExist_[i] = true;
-		if(existData[i].)
-		std::unique_ptr<Elysia::Sprite> jacketSprite = Elysia::Sprite::Create();
-		jacketVector_.push_back(jacketSprite);
+		if (existData[selectScene_->GetSelectedMusicNumber()].isExistDifficultyArray[i]) {
+			JacketInformation jacketSprite = {
+				.mainSprite = Elysia::Sprite::Create(),
+				.frameSprite=Elysia::Sprite::Create(frameTextureHandle),
+				.difficulty=static_cast<Difficulty>(i),
+			};
+
+			Vector4<float_t> frameColor = {};
+			//難易度の色を設定
+			switch (static_cast<Difficulty>(i)) {
+			case Difficulty::Easy:
+				//簡単の色を設定
+				frameColor = Color::Conevert(Color::EASY);
+				break;
+
+			case Difficulty::Normal:
+				//普通の色を設定
+				frameColor = Color::Conevert(Color::NORMAL);
+				break;
+
+			case Difficulty::Hard:
+				//難しいの色を設定
+				frameColor = Color::Conevert(Color::HARD);
+				break;
+
+			case Difficulty::Special:
+				//特別の色を設定
+				specialHsv_.hue += 0.25f * DELTA_TIME_;
+				specialHsv_.hue -= std::floor(specialHsv_.hue);
+				frameColor = Color::HsvToRgb(specialHsv_);
+				break;
+			}
+			jacketSprite.frameSprite->SetColor(frameColor);
+			jacketVector_.push_back(std::move(jacketSprite));
+		}	
 	}
-
-
 
 	//選択の効果音の読み込み
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");
@@ -58,31 +92,10 @@ void DifficultySelectScene::Update(){
 	currentDifficultyNumber_ = std::clamp(currentDifficultyNumber_, Difficulty::Easy, Difficulty::Special);
 
 
-	//難易度によって色を変える
-	Vector4<float_t> frameColor = {};
-	//難易度の色を設定
-	switch (currentDifficultyNumber_) {
-	case Difficulty::Easy:
-		//簡単の色を設定
-		frameColor = Color::Conevert(Color::EASY);
-		break;
 
-	case Difficulty::Normal:
-		//普通の色を設定
-		frameColor = Color::Conevert(Color::NORMAL);
-		break;
+	for (uint8_t i = 0u; i < jacketVector_.size(); i++) {
 
-	case Difficulty::Hard:
-		//難しいの色を設定
-		frameColor = Color::Conevert(Color::HARD);
-		break;
-
-	case Difficulty::Special:
-		//特別の色を設定
-		specialHsv_.hue += 0.25f * DELTA_TIME_;
-		specialHsv_.hue -= std::floor(specialHsv_.hue);
-		frameColor = Color::HsvToRgb(specialHsv_);
-		break;
+		jacketVector_[i].frameSprite->SetColor()
 	}
 
 
