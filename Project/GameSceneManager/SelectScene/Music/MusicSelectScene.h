@@ -199,8 +199,6 @@ private:
 	bool isProcessEnd_ = false;
 
 
-
-
 	//効果音
 	//決定
 	int32_t decideSEHandle_ = -1;

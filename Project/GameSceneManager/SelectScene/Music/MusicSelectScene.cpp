@@ -275,12 +275,14 @@ void MusicSelectScene::Decide(){
 		isProcessEnd_ = true;
 	}
 
-	//難易度選択へ
+	//処理終了時
 	if (isProcessEnd_) {
-
 		waitingTime_ += DELTA_TIME_;
 		if (waitingTime_ >= 2.0f) {
 			if (selectScene_->GetGameSceneManager()->GetTransition()->SetWhiteFadeIn()) {
+				//楽曲情報を登録
+				selectScene_->GetGameSceneManager()->SetTemporaryMusicScoreData(existMusicScoreDataVector_[currentSelectedMusicNumber_]);
+				//難易度選択へ
 				selectScene_->ChangeSelectScene(std::make_unique<DifficultySelectScene>());
 			}
 		}

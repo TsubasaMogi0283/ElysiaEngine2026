@@ -217,9 +217,6 @@ private:
 	//ジャケット
 	std::unique_ptr<Jacket>jacket_ = {};
 
-	
-
-
 	//全ての譜面データ
 	std::vector<ExistMusicScoreData> allScoreData_ = {};
 	//トランジェントが開いているか

@@ -146,6 +146,22 @@ bool Transition::SetWhiteFadeIn(){
 }
 
 bool Transition::SetWhiteFadeOut(){
+	bool isEnd = false;
 
-	return false;
+	//閉じている状態の時に開く
+	if (!isOpened_ && isClosed_) {
+		//イージングで滑らかに開ける
+		transparencyT_ -= DELTA_TIME_;
+		transparencyT_ = std::clamp(transparencyT_, 0.0f, 1.0f);
+		//最大値になったら開いた状態にする
+		if (transparencyT_ <= 0.0f) {
+			isOpened_ = true;
+			isClosed_ = false;
+			transparencyT_ = 0.0f;
+			isEnd = true;
+		}
+		//透明度の設定
+		transparency_ = transparencyT_;
+	}
+	return isEnd;
 }

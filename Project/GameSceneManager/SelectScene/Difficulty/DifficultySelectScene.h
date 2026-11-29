@@ -6,10 +6,10 @@
  * @author 茂木翼
  */
 
-
 #include <SelectScene/BaseSelectScene.h>
 #include <Hsv.h>
 #include <ScoreData/Difficulty.h>
+#include <ScoreData/MusicScoreData.h>
 
 /// <summary>
 /// 難易度選択シーン
@@ -31,6 +31,72 @@ public:
 	/// </summary>
 	void Update();
 
+	/// <summary>
+	/// スプライトの描画
+	/// </summary>
+	void DrawSprite()override;
+
+private:
+	/// <summary>
+	/// フェードイン
+	/// </summary>
+	void FadeIn();
+
+	/// <summary>
+	/// 選択
+	/// </summary>
+	void Select();
+	
+	/// <summary>
+	/// 決定
+	/// </summary>
+	void Decide();
+	
+	/// <summary>
+	/// 戻る
+	/// </summary>
+	void Return();
+
+private:
+
+	/// <summary>
+	/// 各状態を実行
+	/// </summary>
+	typedef void (DifficultySelectScene::* function)();
+
+	/// <summary>
+	/// テーブル
+	/// </summary>
+	inline static void (DifficultySelectScene::* functionTable[])() = {
+		&DifficultySelectScene::FadeIn,
+		&DifficultySelectScene::Select,
+		&DifficultySelectScene::Decide,
+		&DifficultySelectScene::Return,
+
+	};
+
+private:
+
+	/// <summary>
+	/// スタートメインシーンの状態
+	/// </summary>
+	enum class DifficultySelectSceneState {
+		//開けるトランジション
+		FadeIn,
+		//難易度選択
+		Select,
+		//決定
+		Decide,
+		//戻る
+		Return,
+
+		//この列挙体の量
+		Amount,
+	};
+
+	//現在の状態
+	DifficultySelectSceneState currentState_ = DifficultySelectSceneState::FadeIn;
+
 private:
 	/// <summary>
 	/// ジャケット情報
@@ -50,22 +116,17 @@ private:
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)> isDataExist_ = {};
 	//難易度の数だけジャケット用意
 	std::vector<JacketInformation>jacketVector_ = {};
+	//楽曲データ
+	ExistMusicScoreData existData_ = {};
 
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
 	//難易度Specialの色
 	Hsv specialHsv_ = {};
 
-
-	//楽曲選択へ戻るか
-	bool isReturn_ = false;
-
-
 	//決定音
 	int32_t decideSEHandle_ = -1;
 	//選択音
 	int32_t selectSEHandle_ = -1;
 
-
 };
-
