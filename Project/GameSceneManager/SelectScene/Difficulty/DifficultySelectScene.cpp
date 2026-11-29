@@ -32,7 +32,7 @@ void DifficultySelectScene::Initialize(){
 
 		if (existData_.isExistDifficultyArray[i]) {
 			JacketInformation jacketSprite = {
-				.mainSprite = Elysia::Sprite::Create(),
+				.mainSprite = Elysia::Sprite::Create(existData_.jacketTextureHandle),
 				.frameSprite=Elysia::Sprite::Create(frameTextureHandle),
 				.difficulty=static_cast<Difficulty>(i),
 			};
@@ -91,6 +91,7 @@ void DifficultySelectScene::Update(){
 
 void DifficultySelectScene::DrawSprite(){
 	for (const JacketInformation& jacketSprite : jacketVector_) {
+		//jacketSprite;
 		jacketSprite.mainSprite->Draw();
 		jacketSprite.frameSprite->Draw();
 
