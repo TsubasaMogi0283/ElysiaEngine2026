@@ -130,6 +130,21 @@ protected:
 protected:
 	//時間変化
 	const float_t DELTA_TIME_ = 1.0f / 60.0f;
+	//アンカーポイント
+	const Vector2<float_t> ANCHOR_POINT_ = { .x = 0.5f,.y = 1.0f };
+	//選択時のスケール
+	const float_t SELECTED_SCALE_ = 0.35f;
+	//非選択時のスケール
+	const float_t NO_SELECTED_SCALE_ = SELECTED_SCALE_ / 2.5f;
+	//ジャケットの隣同士の間隔
+	const float_t JACKET_INTERVAL_X_ = 500.0f;
+	//初期座標Y
+	const float_t JACKET_INITIAL_POSITION_Y_ = 500.0f;
+
+
+protected:
+	//選択時のジャケットの位置
+	float_t selectedJacketPositionX_ = 0.0f;
 
 
 };

@@ -75,7 +75,6 @@ void MusicSelectScene::Initialize(){
 			.y = JACKET_INITIAL_POSITION_Y_ };
 		musicJacketVector_[i].mainSprite->SetPosition(position);
 
-
 		//アンカーポイントの設定
 		musicJacketVector_[i].mainSprite->SetAnchorPoint(ANCHOR_POINT_);
 

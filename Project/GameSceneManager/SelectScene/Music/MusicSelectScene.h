@@ -148,18 +148,6 @@ private:
 	//矢印の数
 	static const uint8_t ARRAOW_AMOUNT_ = 2u;
 
-	//ジャケットの隣同士の間隔
-	const float_t JACKET_INTERVAL_X_ = 500.0f;
-	//初期座標Y
-	const float_t JACKET_INITIAL_POSITION_Y_ = 500.0f;
-
-	//アンカーポイント
-	const Vector2<float_t> ANCHOR_POINT_ = { .x = 0.5f,.y = 1.0f };
-
-	//選択時のスケール
-	const float_t SELECTED_SCALE_ = 0.4f;
-	//非選択時のスケール
-	const float_t NO_SELECTED_SCALE_ = SELECTED_SCALE_ / 2.5f;
 	//縮小時間
 	const float_t SCALE_DOWN_TIME_ = 0.75f;
 
@@ -168,9 +156,7 @@ private:
 	//戻るのスケール
 	const float_t RETURN_SCALE_ = 0.8f;
 private:
-	//選択時のジャケットの位置
-	float_t selectedJacketPositionX_ = 0.0f;
-
+	
 	//格納チェック
 	std::vector<ExistMusicScoreData> existMusicScoreDataVector_ = {};
 	//矢印

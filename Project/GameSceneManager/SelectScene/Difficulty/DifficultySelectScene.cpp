@@ -5,6 +5,7 @@
 #include <Input.h>
 #include <MiniAudio.h>
 #include <TextureManager.h>
+#include <WindowsSetup.h>
 
 #include <Easing.h>
 #include <Color.h>
@@ -17,28 +18,46 @@ DifficultySelectScene::DifficultySelectScene() {
 	miniAudio_ = Elysia::MiniAudio::GetInstance();
 	//テクスチャ管理
 	textureManager_ = Elysia::TextureManager::GetInstance();
+	//ウィンドウクラス
+	windowsSetup_ = Elysia::WindowsSetup::GetInstance();
 }
 
 void DifficultySelectScene::Initialize(){
 
 	//譜面の格納データを取得
 	existData_ = selectScene_->GetGameSceneManager()->GetTemporaryMusicScoreData();
+	//選択時の位置はウィンドウの中心にする
+	selectedJacketPositionX_ = static_cast<float_t>(windowsSetup_->GetClientSize().x / 2u);
+
+	
 	//フレーム
 	uint32_t frameTextureHandle = textureManager_->Load("Resources/Sprite/Jacket/DifficultyFrame.png");
 
+
+	uint32_t textu = textureManager_->Load("Resources/MusicScore/NeonStreet/NeonStreet_Jacket.png");
+	textu;
+	
 	//格納チェック
 	//そこから表示する難易度を決める
 	for (uint8_t i = 0u;i < static_cast<uint8_t>(Difficulty::Size);i++) {
 
+		//難易度が存在していれば挿入
 		if (existData_.isExistDifficultyArray[i]) {
 			JacketInformation jacketSprite = {
 				.mainSprite = Elysia::Sprite::Create(existData_.jacketTextureHandle),
 				.frameSprite=Elysia::Sprite::Create(frameTextureHandle),
 				.difficulty=static_cast<Difficulty>(i),
 			};
+			//アンカーポイント
+			jacketSprite.mainSprite->SetAnchorPoint(ANCHOR_POINT_);
+			jacketSprite.frameSprite->SetAnchorPoint(ANCHOR_POINT_);
+			//スケール
+			jacketSprite.mainSprite->SetScale({ .x = SELECTED_SCALE_, .y = SELECTED_SCALE_ });
+			jacketSprite.frameSprite->SetScale({ .x = SELECTED_SCALE_, .y = SELECTED_SCALE_ });
+			
 
-			Vector4<float_t> frameColor = {};
 			//難易度の色を設定
+			Vector4<float_t> frameColor = {};
 			switch (static_cast<Difficulty>(i)) {
 			case Difficulty::Easy:
 				//簡単の色を設定
@@ -54,19 +73,15 @@ void DifficultySelectScene::Initialize(){
 				//難しいの色を設定
 				frameColor = Color::Conevert(Color::HARD);
 				break;
-
-			case Difficulty::Special:
-				//特別の色を設定
-				specialHsv_.hue += 0.25f * DELTA_TIME_;
-				specialHsv_.hue -= std::floor(specialHsv_.hue);
-				frameColor = Color::HsvToRgb(specialHsv_);
-				break;
 			}
 			jacketSprite.frameSprite->SetColor(frameColor);
 			//挿入
 			jacketVector_.push_back(std::move(jacketSprite));
 		}	
 	}
+
+	specialHsv_ = { .hue = 1.0f,.saturation = 1.0f,.value = 1.0f,.a = 1.0f };
+
 
 	//選択の効果音の読み込み
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");
@@ -78,8 +93,22 @@ void DifficultySelectScene::Update(){
 	//各状態の実行
 	(this->*functionTable[static_cast<size_t>(currentState_)])();
 	
+
+	for (uint8_t i = 0u; i < jacketVector_.size(); i++) {
+		//現在選択中の楽曲からの番号差分
+		int32_t musicDifference = static_cast<int32_t>(jacketVector_[i].difficulty) - static_cast<int32_t>(currentDifficultyNumber_);
+
+		//座標の設定
+		Vector2<float_t> position = {
+			.x = static_cast<float_t>(musicDifference) * JACKET_INTERVAL_X_ + selectedJacketPositionX_ ,
+			.y = JACKET_INITIAL_POSITION_Y_
+		};
+		jacketVector_[i].mainSprite->SetPosition(position);
+		jacketVector_[i].frameSprite->SetPosition(position);
+	}
+
 	//特別の色を設定
-	specialHsv_.hue += 0.25f * DELTA_TIME_;
+	specialHsv_.hue += HSV_CHANGE_SCALE_ * DELTA_TIME_;
 	specialHsv_.hue -= std::floor(specialHsv_.hue);
 	Vector4<float_t> frameColor = Color::HsvToRgb(specialHsv_);
 	for (uint8_t i = 0u; i < jacketVector_.size(); i++) {		
@@ -91,10 +120,8 @@ void DifficultySelectScene::Update(){
 
 void DifficultySelectScene::DrawSprite(){
 	for (const JacketInformation& jacketSprite : jacketVector_) {
-		//jacketSprite;
 		jacketSprite.mainSprite->Draw();
 		jacketSprite.frameSprite->Draw();
-
 	}
 
 }

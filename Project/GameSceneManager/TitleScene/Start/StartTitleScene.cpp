@@ -56,11 +56,9 @@ void StartTitleScene::TextMove(){
 void StartTitleScene::ApperCharacter(){
 	//キャラクターが走ってくる
 	//表示タイトルシーン
-	if (true) {
-		//開始を選択
-		titleScene_->SetSelectStart();
-		//表示シーンへ
-		titleScene_->ChangeTitleScene(std::make_unique<DisplayTitleScene>());
-	}
+	//開始を選択
+	titleScene_->SetSelectStart();
+	//表示シーンへ
+	titleScene_->ChangeTitleScene(std::make_unique<DisplayTitleScene>());
 
 }

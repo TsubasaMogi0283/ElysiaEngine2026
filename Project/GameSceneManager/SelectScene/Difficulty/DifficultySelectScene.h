@@ -109,6 +109,9 @@ private:
 		//難易度
 		Difficulty difficulty = Difficulty::Size;
 	};
+private:
+	//HSVの変わる間隔
+	const float_t HSV_CHANGE_SCALE_ = 0.5f;
 
 
 private:
