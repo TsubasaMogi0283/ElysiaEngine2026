@@ -285,7 +285,6 @@ void MusicSelectScene::Decide(){
 				selectScene_->ChangeSelectScene(std::make_unique<DifficultySelectScene>());
 			}
 		}
-		
 	}
 }
 
