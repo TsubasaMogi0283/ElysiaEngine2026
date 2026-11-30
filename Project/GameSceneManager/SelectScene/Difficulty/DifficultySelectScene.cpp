@@ -29,14 +29,9 @@ void DifficultySelectScene::Initialize(){
 	//選択時の位置はウィンドウの中心にする
 	selectedJacketPositionX_ = static_cast<float_t>(windowsSetup_->GetClientSize().x / 2u);
 
-	
 	//フレーム
 	uint32_t frameTextureHandle = textureManager_->Load("Resources/Sprite/Jacket/DifficultyFrame.png");
 
-
-	uint32_t textu = textureManager_->Load("Resources/MusicScore/NeonStreet/NeonStreet_Jacket.png");
-	textu;
-	
 	//格納チェック
 	//そこから表示する難易度を決める
 	for (uint8_t i = 0u;i < static_cast<uint8_t>(Difficulty::Size);i++) {

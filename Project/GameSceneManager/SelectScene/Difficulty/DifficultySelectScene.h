@@ -113,7 +113,6 @@ private:
 	//HSVの変わる間隔
 	const float_t HSV_CHANGE_SCALE_ = 0.5f;
 
-
 private:
 	//難易度格納チェック
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)> isDataExist_ = {};
