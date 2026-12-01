@@ -38,6 +38,10 @@ void DifficultySelectScene::Initialize(){
 
 		//難易度が存在していれば挿入
 		if (existData_.isExistDifficultyArray[i]) {
+			//格納されている数を増やしていく
+			difficultyAmount_++;
+
+			//スプライトの設定
 			JacketInformation jacketSprite = {
 				.mainSprite = Elysia::Sprite::Create(existData_.jacketTextureHandle),
 				.frameSprite=Elysia::Sprite::Create(frameTextureHandle),
@@ -146,8 +150,8 @@ void DifficultySelectScene::Select(){
 	}
 
 	//範囲内にするようにする
-	currentDifficultyNumber_ = static_cast<Difficulty>(currentDifficultyNumber);
-	currentDifficultyNumber_ = std::clamp(currentDifficultyNumber_, Difficulty::Easy, Difficulty::Special);
+	int8_t difficultyRange = std::clamp(currentDifficultyNumber, static_cast<int8_t>(Difficulty::Easy), difficultyAmount_);
+	currentDifficultyNumber_ = static_cast<Difficulty>(difficultyRange);
 
 	//決定
 	if (input_->IsTriggerKey(DIK_RETURN)) {

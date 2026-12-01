@@ -123,6 +123,7 @@ private:
 
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
+	int8_t difficultyAmount_ = -1;
 	//難易度Specialの色
 	Hsv specialHsv_ = {};
 
