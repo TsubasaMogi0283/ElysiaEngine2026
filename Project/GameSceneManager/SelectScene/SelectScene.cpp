@@ -82,13 +82,12 @@ void SelectScene::Update(){
 	baseSelectScene_->Update();
 
 	//メインシーン
-	if (isToMein_) {
-		if (gameSceneManager_->GetTransition()->SetCloseTransition()) {
-			//楽曲を止める
-			miniAudio_->Stop(allScoreData_[playingMusicNumber_].musicHandle);
-			gameSceneManager_->ChangeScene("Main");
-			return;
-		}
+	if (isToMain_) {
+		
+		//楽曲を止める
+		miniAudio_->Stop(allScoreData_[playingMusicNumber_].musicHandle);
+		gameSceneManager_->ChangeScene("Main");
+		return;
 	}
 
 	//タイトル

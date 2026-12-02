@@ -9,6 +9,7 @@
 
 #include <Easing.h>
 #include <Color.h>
+#include <SelectScene/Music/MusicSelectScene.h>
 
 DifficultySelectScene::DifficultySelectScene() {
 	//インスタンスの取得
@@ -155,6 +156,7 @@ void DifficultySelectScene::Select(){
 
 	//決定
 	if (input_->IsTriggerKey(DIK_RETURN)) {
+		miniAudio_->Play(decideSEHandle_, false);
 		currentState_ = DifficultySelectSceneState::Decide;
 	}
 	//楽曲選択へ戻る
@@ -166,15 +168,24 @@ void DifficultySelectScene::Select(){
 void DifficultySelectScene::Decide(){
 
 	//フェード
-	if (selectScene_->GetGameSceneManager()->GetTransition()->SetWhiteFadeIn()) {
+	if (selectScene_->GetGameSceneManager()->GetTransition()->SetCloseTransition()) {
+		//デモを止める
+		miniAudio_->Stop(existData_.musicHandle);
+
 		//楽曲情報を設定
 		selectScene_->GetGameSceneManager()->SetTemporaryDifficulty(static_cast<int8_t>(currentDifficultyNumber_));
 		selectScene_->GetGameSceneManager()->SetTemporaryHandle(existData_.musicHandle, existData_.jacketTextureHandle);
-		miniAudio_->Play(decideSEHandle_, false);
+		selectScene_->SetIsEnd();
+		
 	}
 	
 }
 
 void DifficultySelectScene::Return(){
-	selectScene_->SetIsEnd();
+	//楽曲選択へ戻る
+	if (selectScene_->GetGameSceneManager()->GetTransition()->SetWhiteFadeIn()) {
+		selectScene_->ChangeSelectScene(std::make_unique<MusicSelectScene>());
+
+	}
+	
 }

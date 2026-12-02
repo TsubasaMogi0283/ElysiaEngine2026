@@ -140,7 +140,7 @@ public:
 	/// 終了設定
 	/// </summary>
 	inline void SetIsEnd() {
-		this->isToMein_ = true;
+		this->isToMain_ = true;
 	}
 
 	/// <summary>
@@ -228,7 +228,7 @@ private:
 	//選択した後の待機時間
 	float_t waitingTime_ = 0.0f;
 	//終了
-	bool isToMein_ = false;
+	bool isToMain_ = false;
 	bool isToTitle_ = false;
 
 	uint32_t playingMusicNumber_ = 0u;
