@@ -14,7 +14,7 @@ DisplayTitleScene::DisplayTitleScene(){
 }
 
 void DisplayTitleScene::Initialize(){
-	//スペースでスタート
+	//エンターでスタート
 	uint32_t startTextureHandle = textureManager_->Load("Resources/Sprite/Title/StartText.png");
 	startTextSprite_ = Elysia::Sprite::Create(startTextureHandle);
 	startTextSprite_->SetInvisible(true);
@@ -22,9 +22,7 @@ void DisplayTitleScene::Initialize(){
 
 void DisplayTitleScene::Update(){
 	//各状態の更新
-	(this->*functionTable[static_cast<size_t>(currentState_)])();
-
-	
+	(this->*functionTable[static_cast<size_t>(currentState_)])();	
 }
 
 
@@ -60,8 +58,8 @@ void DisplayTitleScene::StartSelect(){
 	}
 
 
-	//SPACEを押したらスタート演出へ
-	if (input_->IsTriggerKey(DIK_SPACE)) {
+	//ENTERを押したらスタート演出へ
+	if (input_->IsTriggerKey(DIK_RETURN)) {
 		currentState_= DisplayTitleSceneState::Decide;
 
 	}

@@ -83,6 +83,19 @@ void DifficultySelectScene::Initialize(){
 	specialHsv_ = { .hue = 1.0f,.saturation = 1.0f,.value = 1.0f,.a = 1.0f };
 
 
+	//決定
+	uint32_t decideTexturehandle = textureManager_->Load("Resources/Sprite/Select/Decide.png");
+	decideSprite_ = Elysia::Sprite::Create(decideTexturehandle);
+	decideSprite_->SetScale({ .x = DECIDE_SCALE_,.y = DECIDE_SCALE_ });
+	decideSprite_->SetAnchorPoint(ANCHOR_POINT_);
+	decideSprite_->SetPosition({ .x = 1150,.y = 700 });
+	//戻る
+	uint32_t backTexturehandle = textureManager_->Load("Resources/Sprite/Select/Back.png");
+	backSprite_ = Elysia::Sprite::Create(backTexturehandle);
+	backSprite_->SetScale({ .x = RETURN_SCALE_,.y = RETURN_SCALE_ });
+	backSprite_->SetAnchorPoint(ANCHOR_POINT_);
+	backSprite_->SetPosition({ .x = 150,.y = 700 });
+
 	//選択の効果音の読み込み
 	selectSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Select.wav");
 	decideSEHandle_ = miniAudio_->Load("Resources/Audio/SE/Deside.wav");
@@ -123,6 +136,12 @@ void DifficultySelectScene::DrawSprite(){
 		jacketSprite.mainSprite->Draw();
 		jacketSprite.frameSprite->Draw();
 	}
+
+
+	//決定
+	decideSprite_->Draw();
+	//戻る
+	backSprite_->Draw();
 
 }
 

@@ -112,7 +112,10 @@ private:
 private:
 	//HSVの変わる間隔
 	const float_t HSV_CHANGE_SCALE_ = 0.5f;
-
+	//決定UIのスケール
+	const float_t DECIDE_SCALE_ = 0.8f;
+	//戻るのスケール
+	const float_t RETURN_SCALE_ = 0.8f;
 private:
 	//難易度格納チェック
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)> isDataExist_ = {};
@@ -120,6 +123,12 @@ private:
 	std::vector<JacketInformation>jacketVector_ = {};
 	//楽曲データ
 	ExistMusicScoreData existData_ = {};
+
+
+	//決定
+	std::unique_ptr<Elysia::Sprite>decideSprite_ = nullptr;
+	//戻る
+	std::unique_ptr<Elysia::Sprite>backSprite_ = nullptr;
 
 	//現在設定されている難易度
 	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
