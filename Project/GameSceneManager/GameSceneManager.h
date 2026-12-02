@@ -181,6 +181,22 @@ namespace Elysia {
 		}
 
 		/// <summary>
+		/// 合計ノーツ数の設定
+		/// </summary>
+		/// <param name="totalNotes">ノーツ数</param>
+		inline void SetTotalNotes(const int32_t& totalNotes) {
+			this->totalNotes_ = totalNotes;
+		}
+
+		/// <summary>
+		/// 合計ノーツ数の取得
+		/// </summary>
+		/// <returns></returns>
+		inline int32_t GetTotalNotes()const {
+			return totalNotes_;
+		}
+
+		/// <summary>
 		/// 記録の初期化
 		/// </summary>
 		inline void ResetRecord() {
@@ -231,7 +247,8 @@ namespace Elysia {
 		int8_t temporaryMusicNumber_ = -1;
 		uint32_t temporaryMusicHandle_ = 0u;
 		uint32_t temporaryJacketTextureHandle_ = 0u;
-
+		//合計ノーツ数
+		int32_t totalNotes_ = 0u;
 		//結果
 		NoteJudgement::Record temporaryRecord_ = {};
 	};

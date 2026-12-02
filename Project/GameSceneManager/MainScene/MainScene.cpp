@@ -40,6 +40,8 @@ void MainScene::Initialize() {
 
 	//ノーツの生成
 	GenerateNotes();
+
+	gameSceneManager_->SetTotalNotes(musicScoreData_.totalNote_);
 	//カメラの初期化
 	camera_.Initialize();
 	camera_.translate = { .x = 0.0f,.y = 10.0f,.z = -80.0f };

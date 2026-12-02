@@ -396,6 +396,7 @@ private:
 	int32_t musicHandle_ = 0u;
 	uint32_t jacketTextureHandle_ = 0u;
 
+	
 	//ハイスピ
 	float_t hiSpeed_ = 2.0f;
 private:

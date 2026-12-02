@@ -193,7 +193,7 @@ void ResultScene::Initialize() {
 		rankTexturehHandle[static_cast<uint8_t>(i)] = textureManager_->Load(PATH);
 	}
 
-	uint16_t allPerfectJudgementScore = temporaryRecievedRecord_.totalNotes*3u;
+	uint16_t allPerfectJudgementScore = gameSceneManager_->GetTotalNotes() * 3u;
 	const uint16_t GREAT_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Great)].value * static_cast<uint16_t>(NoteJudgement::Selection::Great);
 	const uint16_t GOOD_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Good)].value * static_cast<uint16_t>(NoteJudgement::Selection::Good);
 	const uint16_t MISS_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Miss)].value * static_cast<uint16_t>(NoteJudgement::Selection::Miss);
@@ -203,10 +203,10 @@ void ResultScene::Initialize() {
 	//ランク
 	//達成率
 	achievementRate_ = static_cast<float_t>(judgementScore) / static_cast<float_t>(allPerfectJudgementScore);
-	if (achievementRate_ > 0.9f) {
+	if (achievementRate_ > 0.95f) {
 		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::S)]);
 	}
-	else if(achievementRate_ > 0.7f){
+	else if(achievementRate_ > 0.75f){
 		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::A)]);
 	}
 	else if (achievementRate_ > 0.6f) {
