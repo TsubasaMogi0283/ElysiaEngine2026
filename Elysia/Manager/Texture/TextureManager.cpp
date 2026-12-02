@@ -44,7 +44,7 @@ Vector2<float_t> Elysia::TextureManager::GetTextureSize(const uint32_t& textureH
 
 
 //統合させた関数
-uint32_t Elysia::TextureManager::Load(const std::string& filePath) {
+int32_t Elysia::TextureManager::Load(const std::string& filePath) {
 
 	Elysia::TextureManager* textureManager = TextureManager::GetInstance();
 

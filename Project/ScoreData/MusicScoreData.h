@@ -48,7 +48,7 @@ struct ExistMusicScoreData {
 	//楽曲ハンドル
 	int32_t musicHandle = -1;
 	//ジャケットハンドル
-	uint32_t jacketTextureHandle = 0u;
+	int32_t jacketTextureHandle = -1;
 
 	//難易度存在チェック
 	std::array<bool, static_cast<uint8_t>(Difficulty::Size)>isExistDifficultyArray = {};

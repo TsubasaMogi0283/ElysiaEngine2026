@@ -112,7 +112,7 @@ private:
 	/// </summary>
 	struct MusicJacket {
 		//ハンドル
-		uint32_t mainTextureHandle = 0u;
+		int32_t mainTextureHandle = -1;
 		//格納順の番号
 		int32_t index = -1;
 		//選択されているかどうか

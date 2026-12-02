@@ -64,9 +64,9 @@ namespace Elysia {
 		/// <summary>
 		/// テクスチャの読み込み
 		/// </summary>
-		/// <param name="filePath"></param>
-		/// <returns></returns>
-		static uint32_t Load(const std::string& filePath);
+		/// <param name="filePath">ファイルパス</param>
+		/// <returns>ハンドル</returns>
+		static int32_t Load(const std::string& filePath);
 
 		/// <summary>
 		/// コマンドを送る
