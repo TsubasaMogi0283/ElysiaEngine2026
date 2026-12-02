@@ -79,9 +79,8 @@ void DifficultySelectScene::Initialize(){
 			jacketVector_.push_back(std::move(jacketSprite));
 		}	
 	}
-
+	//HSVの初期化
 	specialHsv_ = { .hue = 1.0f,.saturation = 1.0f,.value = 1.0f,.a = 1.0f };
-
 
 	//決定
 	uint32_t decideTexturehandle = textureManager_->Load("Resources/Sprite/Select/Decide.png");
@@ -180,6 +179,7 @@ void DifficultySelectScene::Select(){
 	}
 	//楽曲選択へ戻る
 	if (input_->IsTriggerKey(DIK_ESCAPE)) {
+		miniAudio_->Play(decideSEHandle_, false);
 		currentState_ = DifficultySelectSceneState::Return;
 	}
 }
@@ -202,7 +202,9 @@ void DifficultySelectScene::Decide(){
 
 void DifficultySelectScene::Return(){
 	//楽曲選択へ戻る
-	if (selectScene_->GetGameSceneManager()->GetTransition()->SetWhiteFadeIn()) {
+	if (selectScene_->GetGameSceneManager()->GetTransition()->SetCloseTransition()) {
+		//デモを止める
+		miniAudio_->Stop(existData_.musicHandle);
 		selectScene_->ChangeSelectScene(std::make_unique<MusicSelectScene>());
 
 	}
