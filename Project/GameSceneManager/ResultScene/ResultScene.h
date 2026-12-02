@@ -76,7 +76,7 @@ public:
 	/// <summary>
 	/// 3Dオブジェクト
 	/// </summary>
-	void DrawObject3D()override;
+	void DrawObject3D()override {};
 
 	/// <summary>
 	/// ポストエフェクト描画前
@@ -382,6 +382,9 @@ private:
 	std::array<uint32_t, NUMBER_AMOUNT_> numberTextureHandle_ = {};
 	//数のスケール
 	float_t numberScale_ = 1.0f;
+	//達成率
+	float_t achievementRate_ = 0.0f;
+
 
 	//受け取り用
 	MusicScoreData musicScoreData_ = {};

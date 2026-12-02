@@ -199,8 +199,25 @@ void ResultScene::Initialize() {
 	const uint16_t MISS_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Miss)].value * static_cast<uint16_t>(NoteJudgement::Selection::Miss);
 	uint16_t judgementScore = allPerfectJudgementScore - (GREAT_DECREASE_SCALE + GOOD_DECREASE_SCALE + MISS_DECREASE_SCALE);
 
+
 	//ランク
-	rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::S)]);
+	//達成率
+	achievementRate_ = static_cast<float_t>(judgementScore) / static_cast<float_t>(allPerfectJudgementScore);
+	if (achievementRate_ > 0.9f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::S)]);
+	}
+	else if(achievementRate_ > 0.7f){
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::A)]);
+	}
+	else if (achievementRate_ > 0.6f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::B)]);
+	}
+	else if (achievementRate_ > 0.5f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::C)]);
+	}
+	else {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::D)]);
+	}
 	rankSprite_->SetInvisible(true);
 	rankSprite_->SetAnchorPoint({ .x = 0.5f,.y = 0.5f });
 	rankSprite_->SetPosition({ .x = static_cast<float_t>(windowsSetup_->GetClientSize().x) / 2.0f + 200.0f,.y = 350.0f });
@@ -211,6 +228,8 @@ void ResultScene::Initialize() {
 	decideSprite_->SetScale({ .x = 0.8f,.y = 0.8f });
 	decideSprite_->SetPosition({ .x = 1050,.y = 500 });
 	decideSprite_->SetInvisible(true);
+
+	
 
 #ifdef _DEBUG
 	temporaryRecievedRecord_.gaugeRatio = static_cast<float_t>(judgementScore) / static_cast<float_t>(allPerfectJudgementScore);
@@ -247,11 +266,6 @@ void ResultScene::Update() {
 
 
 #endif // _DEBUG
-}
-
-void ResultScene::DrawObject3D() {
-
-
 }
 
 void ResultScene::PreDrawPostEffect() {
