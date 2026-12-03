@@ -161,6 +161,7 @@ void PlayMainScene::Initialize() {
 
 	//タップハンドル
 	tapSeHandle_ = miniAudio_->Load("Resources/Audio/SE/Tap/NormalTap.wav");
+	miniAudio_->ChangeVolume(tapSeHandle_, 4.0f);
 	//失敗
 	missSeHandle_ = miniAudio_->Load("Resources/Audio/SE/Tap/Impact.wav");
 
@@ -477,6 +478,10 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 			//見過ごし用
 			float_t overlookValue = musicTime_ - startNote.arriveLineTime;
 			if (overlookValue >= NoteJudgement::Time::MISS) {
+
+				//効果音再生
+				miniAudio_->Play(missSeHandle_, false);
+
 				//ミス
 				startNote.judgement = NoteJudgement::Selection::Miss;
 				//ミスのUIを出す
@@ -502,6 +507,9 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 			//開始が指定した時間を超えたらミス
 			float_t overlookValue = musicTime_ - startNote.arriveLineTime;
 			if (overlookValue >= NoteJudgement::Time::MISS) {
+				//効果音再生
+				miniAudio_->Play(missSeHandle_, false);
+
 				//ミス
 				startNote.judgement = NoteJudgement::Selection::Miss;
 				record_.miss++;
@@ -626,7 +634,6 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				//ミスのUIを出す
 				mainScene_->GetJudgementLine()->SetReleaseUI(targetNote.place, targetNote.judgement);
 
-
 				//コンボを0に戻す
 				record_.combo = 0u;
 				//スコアの倍率を初期化
@@ -649,6 +656,9 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 			if (!targetNote.isLongStartJugged) {
 				//Perfect用
 				if (absoluteJudgementTime < NoteJudgement::Time::PERFECT) {
+
+					//効果音再生
+					miniAudio_->Play(tapSeHandle_, false);
 
 					//判定の設定
 					record_.perfect++;
@@ -674,6 +684,9 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				}
 				//Great用
 				else if (absoluteJudgementTime < NoteJudgement::Time::GREAT) {
+
+					//効果音再生
+					miniAudio_->Play(tapSeHandle_, false);
 
 					//判定の設定
 					record_.great++;
@@ -701,6 +714,9 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				//Good用
 				else if (absoluteJudgementTime < NoteJudgement::Time::GOOD) {
 
+					//効果音再生
+					miniAudio_->Play(tapSeHandle_, false);
+
 					//判定の設定
 					record_.good++;
 					mainScene_->GetGauge()->SetIncreaseValue(static_cast<size_t>(NoteJudgement::Selection::Good));
@@ -726,6 +742,8 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				}
 				//Miss用
 				else if (absoluteJudgementTime < NoteJudgement::Time::MISS) {
+					//効果音再生
+					miniAudio_->Play(missSeHandle_, false);
 
 					//判定の設定
 					record_.miss++;

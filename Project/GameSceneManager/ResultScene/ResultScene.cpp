@@ -285,7 +285,7 @@ void ResultScene::DrawSprite() {
 	//musicTitleSprite_->Draw();
 	//musicComposerSprite_->Draw();
 	//ゲージ
-	gauge_->DrawSprite();
+	//gauge_->DrawSprite();
 
 	//スコア
 	for (uint8_t i = 0u;i < ONE_MILLION_DIGIT_;i++) {
