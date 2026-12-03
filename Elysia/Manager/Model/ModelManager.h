@@ -11,6 +11,7 @@
 #include <sstream>
 #include <list>
 #include <map>
+#include <filesystem>
 
 #include "ModelData.h"
 #include "Animation.h"
@@ -96,8 +97,15 @@ namespace Elysia {
 		/// </summary>
 		uint32_t LoadModelFileForLevelData(const std::string& directoryPath, const std::string& fileName);
 
+	private:
 		/// <summary>
-		
+		/// テクスチャのパス修正
+		/// </summary>
+		/// <param name="directory"></param>
+		/// <param name="aiPath"></param>
+		/// <returns></returns>
+		static std::string ResolveTexturePath(const std::filesystem::path& directory, const aiString& aiPath);
+
 	public:
 
 		/// <summary>

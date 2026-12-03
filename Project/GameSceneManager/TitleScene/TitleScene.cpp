@@ -57,15 +57,15 @@ void TitleScene::Initialize() {
 
 	//プレイヤー
 	//モデル
-	uint32_t playerModelhandle = modelManager_->Load("Resources/External/Model/human", "walk.fbx");
+	uint32_t playerModelhandle = modelManager_->Load("Resources/External/Model/human", "walk.gltf");
 	//アニメーション
-	uint32_t playerWalkAnimationHandle = animationManager_->Load("Resources/External/Model/human", "walk.fbx");
+	uint32_t playerWalkAnimationHandle = animationManager_->Load("Resources/External/Model/human", "walk.gltf");
 	std::vector<uint32_t> playerAnimationHandleVector;
 	playerAnimationHandleVector.push_back(playerWalkAnimationHandle);
 	//生成
 	player_ = std::make_unique<Player>();
 	player_->Initialize(playerModelhandle, playerAnimationHandleVector);
-	const float_t PLAYER_SCALE = 2.0f;
+	const float_t PLAYER_SCALE = 1.0f;
 	player_->SetScale({ .x = PLAYER_SCALE,.y = PLAYER_SCALE,.z = PLAYER_SCALE });
 	player_->SetRotate({ .x = 0.0f,.y = std::numbers::pi_v<float_t>,.z=0.0f });
 	
@@ -174,18 +174,18 @@ void TitleScene::Update(){
 
 void TitleScene::DrawObject3D(){
 	//各シーン
-	baseTitleScene_->DrawObject3D(camera_, directionalLight_);
-	//ゲーム名のオブジェクト
-	gameNameObject_->DrawObject3D(camera_, directionalLight_);
-	//地面
-	groundModel_->Draw(groundWorldTransform_, camera_, groundMaterial_, directionalLight_);
+	//baseTitleScene_->DrawObject3D(camera_, directionalLight_);
+	////ゲーム名のオブジェクト
+	//gameNameObject_->DrawObject3D(camera_, directionalLight_);
+	////地面
+	//groundModel_->Draw(groundWorldTransform_, camera_, groundMaterial_, directionalLight_);
 	//プレイヤー
 	player_->DrawObject3D(camera_, directionalLight_);
 
-	//選択肢
-	startModel_->Draw(startWorldTransform_, camera_, startMaterial_, directionalLight_);
-	endModel_->Draw(endWorldTransform_, camera_, endMaterial_, directionalLight_);
-	arrowModel_->Draw(arrowWorldTransform_, camera_, arrowMaterial_, directionalLight_);
+	////選択肢
+	//startModel_->Draw(startWorldTransform_, camera_, startMaterial_, directionalLight_);
+	//endModel_->Draw(endWorldTransform_, camera_, endMaterial_, directionalLight_);
+	//arrowModel_->Draw(arrowWorldTransform_, camera_, arrowMaterial_, directionalLight_);
 
 }
 

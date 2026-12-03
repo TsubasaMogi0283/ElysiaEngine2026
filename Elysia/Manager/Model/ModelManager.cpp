@@ -145,6 +145,17 @@ uint32_t Elysia::ModelManager::LoadModelFileForLevelData(const std::string& dire
 	return modelHandle_;
 }
 
+std::string Elysia::ModelManager::ResolveTexturePath(const std::filesystem::path& directory, const aiString& aiPath){
+	std::filesystem::path texPath(aiPath.C_Str());
+
+	if (texPath.is_absolute() || texPath.has_root_name()) {
+		texPath = texPath.filename();
+	}
+
+	return (directory / texPath).generic_string();
+	
+}
+
 #pragma endregion
 
 
@@ -248,7 +259,7 @@ ModelData Elysia::ModelManager::LoadFile(const std::string& directoryPath, const
 		if (material->GetTextureCount(aiTextureType_DIFFUSE) != 0u) {
 			aiString path;
 			material->GetTexture(aiTextureType_DIFFUSE, 0u, &path);
-			modelData.materials[i].textureFilePath = directoryPath + "/" + path.C_Str();
+			modelData.materials[i].textureFilePath = ResolveTexturePath(directoryPath, path);
 		}
 	}
 
