@@ -57,9 +57,9 @@ void TitleScene::Initialize() {
 
 	//プレイヤー
 	//モデル
-	uint32_t playerModelhandle = modelManager_->Load("Resources/External/Model/human", "walk.gltf");
+	uint32_t playerModelhandle = modelManager_->Load("Resources/External/Model/human", "walk.fbx");
 	//アニメーション
-	uint32_t playerWalkAnimationHandle = animationManager_->Load("Resources/External/Model/human", "walk.gltf");
+	uint32_t playerWalkAnimationHandle = animationManager_->Load("Resources/External/Model/human", "walk.fbx");
 	std::vector<uint32_t> playerAnimationHandleVector;
 	playerAnimationHandleVector.push_back(playerWalkAnimationHandle);
 	//生成

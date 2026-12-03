@@ -95,7 +95,8 @@ void Elysia::AnimationModel::Update(const float& animationTime) {
 	//スキンクラスターの更新
 	skinCluster_.Update(humanSkeleton_);
 	//アニメーションの再生
-	animationManager_->ApplyAnimation(humanSkeleton_, animationHandle_, animationTime);
+	animationTime;
+	//animationManager_->ApplyAnimation(humanSkeleton_, animationHandle_, animationTime);
 }
 
 
