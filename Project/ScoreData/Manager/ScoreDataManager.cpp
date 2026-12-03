@@ -19,8 +19,6 @@ void ScoreDataManager::Initialize(){
 
 	///フォルダの名前を取得
 	std::vector<std::string>musicNameVector= GetFolderName(MUSIC_SCORE_PATH_);
-
-	
 	//楽曲数分サイズを変更する
 	existScoreDataVector_.resize(musicNameVector.size());
 
@@ -44,7 +42,7 @@ void ScoreDataManager::Initialize(){
 		for (uint8_t j = 0u; j < static_cast<uint8_t>(Difficulty::Size); j++) {
 			//例:HighwaySunset/HighwaySunset_Easy.json
 			//名前を取り出す
-			std::string_view difficulty = magic_enum::enum_name(static_cast<Difficulty>(i));
+			std::string_view difficulty = magic_enum::enum_name(static_cast<Difficulty>(j));
 			//std::stringに変換
 			std::string convertDifficulty(difficulty);
 			std::string scorePath = musicNameVector[i] + "/" + musicNameVector[i] + "_" + convertDifficulty + ".json";
@@ -55,11 +53,11 @@ void ScoreDataManager::Initialize(){
 
 			//見つからなかったら譜面データを読み込み
 			if (std::filesystem::exists(fullFilePath)) {
-				existScoreDataVector_[i].isExistDifficulty[j] = true;
-				existScoreDataVector_[i].musicScoreData[j] = Load(fullFilePath);
+				existScoreDataVector_[i].isExistDifficultyArray[j] = true;
+				existScoreDataVector_[i].musicScoreDataArray[j] = Load(fullFilePath);
 			}
 			else {
-				existScoreDataVector_[i].isExistDifficulty[j] = false;
+				existScoreDataVector_[i].isExistDifficultyArray[j] = false;
 			}
 		}
 	}

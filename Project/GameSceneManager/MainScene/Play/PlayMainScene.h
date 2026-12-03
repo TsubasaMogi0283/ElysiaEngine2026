@@ -191,4 +191,9 @@ private:
 	uint32_t greatPartucleTextureHandle_ = 0u;
 	uint32_t goodPartucleTextureHandle_ = 0u;
 	
+	//タップハンドル
+	int32_t tapSeHandle_ = -1;
+	//失敗
+	int32_t missSeHandle_ = -1;
+
 };

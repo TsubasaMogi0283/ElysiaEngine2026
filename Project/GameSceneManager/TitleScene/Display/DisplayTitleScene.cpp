@@ -5,26 +5,30 @@
 #include <TitleScene/TitleScene.h>
 #include <GameSceneManager.h>
 #include <TitleScene/End/EndTitleScene.h>
+#include <MiniAudio.h>
 
 DisplayTitleScene::DisplayTitleScene(){
 	//テクスチャ管理クラス
 	textureManager_ = Elysia::TextureManager::GetInstance();
 	//入力
 	input_ = Elysia::Input::GetInstance();
+	//オーディオ
+	miniAudio_ = Elysia::MiniAudio::GetInstance();
 }
 
 void DisplayTitleScene::Initialize(){
-	//スペースでスタート
+	//エンターでスタート
 	uint32_t startTextureHandle = textureManager_->Load("Resources/Sprite/Title/StartText.png");
 	startTextSprite_ = Elysia::Sprite::Create(startTextureHandle);
 	startTextSprite_->SetInvisible(true);
+
+	//決定音の読み込み
+	decideHandle_ = miniAudio_->Load("Resources/Audio/SE/Deside.wav");
 }
 
 void DisplayTitleScene::Update(){
 	//各状態の更新
-	(this->*functionTable[static_cast<size_t>(currentState_)])();
-
-	
+	(this->*functionTable[static_cast<size_t>(currentState_)])();	
 }
 
 
@@ -60,12 +64,12 @@ void DisplayTitleScene::StartSelect(){
 	}
 
 
-	//SPACEを押したらスタート演出へ
-	if (input_->IsTriggerKey(DIK_SPACE)) {
+	//ENTERを押したらスタート演出へ
+	if (input_->IsTriggerKey(DIK_RETURN)) {
+		//決定音を再生
+		miniAudio_->Play(decideHandle_, false);
 		currentState_= DisplayTitleSceneState::Decide;
-
 	}
-
 }
 
 void DisplayTitleScene::Decide(){

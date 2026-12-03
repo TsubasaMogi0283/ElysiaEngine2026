@@ -76,7 +76,7 @@ public:
 	/// <summary>
 	/// 3Dオブジェクト
 	/// </summary>
-	void DrawObject3D()override;
+	void DrawObject3D()override {};
 
 	/// <summary>
 	/// ポストエフェクト描画前
@@ -306,6 +306,9 @@ private:
 		//値
 		uint16_t value = 0u;
 
+		//増加で使う線形保管変数
+		float_t t = 0.0f;
+
 	};
 
 	/// <summary>
@@ -360,6 +363,7 @@ private:
 	std::array<JudgementInformation, static_cast<uint8_t>(NoteJudgement::Selection::Size)>judgementInformation_ = {};
 	float_t judgementIncreaseTime = 0.0f;
 	bool isEndIncreaseJudgement_ = false;
+	bool isSkipJudgement_ = false;
 
 	//最大コンボ数
 	std::array<ValueDigitInformation, ONE_THOUSAND_DIGIT_> maxComboDigit_ = {};
@@ -378,6 +382,9 @@ private:
 	std::array<uint32_t, NUMBER_AMOUNT_> numberTextureHandle_ = {};
 	//数のスケール
 	float_t numberScale_ = 1.0f;
+	//達成率
+	float_t achievementRate_ = 0.0f;
+
 
 	//受け取り用
 	MusicScoreData musicScoreData_ = {};

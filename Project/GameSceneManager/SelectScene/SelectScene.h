@@ -21,6 +21,7 @@
 #include "DirectionalLight.h"
 #include <Jacket/Jacket.h>
 #include <ScoreData/MusicScoreData.h>
+#include "BaseSelectScene.h"
 
 /// <summary>
 /// ElysiaEngine(前方宣言)
@@ -108,9 +109,77 @@ public:
 	/// <summary>
 	/// ゲーム管理クラスを設定
 	/// </summary>
-	/// <param name="gameManager"></param>
-	void SetGameManager(Elysia::GameSceneManager* gameManager) override {
-		this->gameSceneManager_ = gameManager;
+	/// <param name="gameSceneManager">ゲームシーン管理</param>
+	inline void SetGameManager(Elysia::GameSceneManager* gameSceneManager) override {
+		this->gameSceneManager_ = gameSceneManager;
+	}
+
+	/// <summary>
+	/// ゲーム管理クラスを取得
+	/// </summary>
+	/// <returns>ゲーム管理クラス</returns>
+	inline Elysia::GameSceneManager* GetGameSceneManager()const {
+		return gameSceneManager_;
+	}
+
+	/// <summary>
+	/// 選択シーンの変更
+	/// </summary>
+	/// <param name="newSelectScene">新しい選択シーン</param>
+	inline void ChangeSelectScene(std::unique_ptr<BaseSelectScene> newSelectScene) {
+		if (baseSelectScene_ != newSelectScene) {
+			//セット
+			baseSelectScene_ = std::move(newSelectScene);
+			//初期化
+			baseSelectScene_->SetSelectScene(this);
+			baseSelectScene_->Initialize();
+		}
+	}
+
+	/// <summary>
+	/// 終了設定
+	/// </summary>
+	inline void SetIsEnd() {
+		this->isToMain_ = true;
+	}
+
+	/// <summary>
+	/// タイトルへ設定
+	/// </summary>
+	inline void SetIsToTitle() {
+		this->isToTitle_ = true;
+	}
+
+	/// <summary>
+	/// 全ての譜面データを取得
+	/// </summary>
+	/// <returns>譜面データ</returns>
+	inline std::vector<ExistMusicScoreData> GetExistMusicScoreData()const {
+		return allScoreData_;
+	}
+
+	/// <summary>
+	/// 現在の難易度を設定
+	/// </summary>
+	/// <param name="difficulty">難易度</param>
+	inline void SetCurrentDifficulty(const Difficulty& difficulty) {
+		this->currentDifficultyNumber_ = difficulty;
+	}
+
+	/// <summary>
+	/// 選択している楽曲の番号を設定
+	/// </summary>
+	/// <param name="number">番号</param>
+	inline void SetSelectedMusicNumber(const int32_t& number) {
+		this->currentSelectedMusicNumber_ = number;
+	}
+
+	/// <summary>
+	/// 選択している番号を取得
+	/// </summary>
+	/// <returns>番号</returns>
+	inline int32_t GetSelectedMusicNumber()const {
+		return currentSelectedMusicNumber_;
 	}
 
 private:
@@ -134,9 +203,6 @@ private:
 	//待機時間
 	const float_t WATING_TIME_ = 2.0f;
 
-	//矢印の数
-	static const uint8_t ARRAOW_AMOUNT_ = 2u;
-
 private:
 
 	//背景
@@ -151,30 +217,25 @@ private:
 	//ジャケット
 	std::unique_ptr<Jacket>jacket_ = {};
 
-	//矢印
-	std::array<std::unique_ptr<Elysia::Sprite>, ARRAOW_AMOUNT_> arrowSpriteArray_ = {};
-	std::array<Vector2<float_t>, ARRAOW_AMOUNT_> arrowPositionArray_ = {};
-
-	//決定
-	std::unique_ptr<Elysia::Sprite>decideSprite_ = nullptr;
-	//戻る
-	std::unique_ptr<Elysia::Sprite>backSprite_ = nullptr;
-
-
 	//全ての譜面データ
 	std::vector<ExistMusicScoreData> allScoreData_ = {};
 	//トランジェントが開いているか
 	bool isOpendTransiont_ = false;
 	//現在選択している楽曲の番号
-	uint8_t currentSelectedMusicNumber_ = 0u;
+	int32_t currentSelectedMusicNumber_ = -1;
 	//現在設定されている難易度
-	int8_t currentDifficultyNumber_ = static_cast<int8_t>(Difficulty::Normal);
+	Difficulty currentDifficultyNumber_ = Difficulty::Normal;
 	//選択した後の待機時間
 	float_t waitingTime_ = 0.0f;
 	//終了
-	bool isEnd_ = false;
+	bool isToMain_ = false;
+	bool isToTitle_ = false;
 
 	uint32_t playingMusicNumber_ = 0u;
 	int32_t decideSEHandle_ = 0u;
 	int32_t selectSEHandle_ = 0u;
+
+	//各クラス
+	std::unique_ptr<BaseSelectScene> baseSelectScene_ = nullptr;
+
 };

@@ -119,7 +119,7 @@ void TestScene::Initialize(){
 	backTexture_->Initialize();
 
 	//すぐに開ける
-	gameSceneManager_->GetTransition()->ShortkyOpen();
+	gameSceneManager_->GetTransition()->ShortlyOpen();
 
 	std::string musicName = scoreData_[currentMusicNumber_].musicName;
 	std::string difficultyName = difficultyVector_[currentDifficultyNumber_];

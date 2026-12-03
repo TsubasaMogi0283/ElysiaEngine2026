@@ -38,7 +38,7 @@ void ResultScene::Initialize() {
 
 
 	//メインシーンで記録したものを取得
-	musicScoreData_ = gameSceneManager_->GetTemporaryMusicScoreData().musicScoreData[gameSceneManager_->GetTemporaryDifficulty()];
+	musicScoreData_ = gameSceneManager_->GetTemporaryMusicScoreData().musicScoreDataArray[gameSceneManager_->GetTemporaryDifficulty()];
 	temporaryRecievedRecord_ = gameSceneManager_->GetNoteJudgementResult();
 
 
@@ -193,14 +193,31 @@ void ResultScene::Initialize() {
 		rankTexturehHandle[static_cast<uint8_t>(i)] = textureManager_->Load(PATH);
 	}
 
-	uint16_t allPerfectJudgementScore = temporaryRecievedRecord_.totalNotes*3u;
+	uint16_t allPerfectJudgementScore = static_cast<uint16_t>(gameSceneManager_->GetTotalNotes()) * 3u;
 	const uint16_t GREAT_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Great)].value * static_cast<uint16_t>(NoteJudgement::Selection::Great);
 	const uint16_t GOOD_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Good)].value * static_cast<uint16_t>(NoteJudgement::Selection::Good);
 	const uint16_t MISS_DECREASE_SCALE = judgementInformation_[static_cast<uint16_t>(NoteJudgement::Selection::Miss)].value * static_cast<uint16_t>(NoteJudgement::Selection::Miss);
 	uint16_t judgementScore = allPerfectJudgementScore - (GREAT_DECREASE_SCALE + GOOD_DECREASE_SCALE + MISS_DECREASE_SCALE);
 
+
 	//ランク
-	rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::S)]);
+	//達成率
+	achievementRate_ = static_cast<float_t>(judgementScore) / static_cast<float_t>(allPerfectJudgementScore);
+	if (achievementRate_ > 0.95f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::S)]);
+	}
+	else if(achievementRate_ > 0.75f){
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::A)]);
+	}
+	else if (achievementRate_ > 0.6f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::B)]);
+	}
+	else if (achievementRate_ > 0.5f) {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::C)]);
+	}
+	else {
+		rankSprite_ = Elysia::Sprite::Create(rankTexturehHandle[static_cast<uint8_t>(RankSelection::D)]);
+	}
 	rankSprite_->SetInvisible(true);
 	rankSprite_->SetAnchorPoint({ .x = 0.5f,.y = 0.5f });
 	rankSprite_->SetPosition({ .x = static_cast<float_t>(windowsSetup_->GetClientSize().x) / 2.0f + 200.0f,.y = 350.0f });
@@ -211,6 +228,8 @@ void ResultScene::Initialize() {
 	decideSprite_->SetScale({ .x = 0.8f,.y = 0.8f });
 	decideSprite_->SetPosition({ .x = 1050,.y = 500 });
 	decideSprite_->SetInvisible(true);
+
+	
 
 #ifdef _DEBUG
 	temporaryRecievedRecord_.gaugeRatio = static_cast<float_t>(judgementScore) / static_cast<float_t>(allPerfectJudgementScore);
@@ -249,11 +268,6 @@ void ResultScene::Update() {
 #endif // _DEBUG
 }
 
-void ResultScene::DrawObject3D() {
-
-
-}
-
 void ResultScene::PreDrawPostEffect() {
 	//描画前処理
 	backTexture_->PreDraw();
@@ -271,7 +285,7 @@ void ResultScene::DrawSprite() {
 	//musicTitleSprite_->Draw();
 	//musicComposerSprite_->Draw();
 	//ゲージ
-	gauge_->DrawSprite();
+	//gauge_->DrawSprite();
 
 	//スコア
 	for (uint8_t i = 0u;i < ONE_MILLION_DIGIT_;i++) {
@@ -324,18 +338,24 @@ void ResultScene::IncreaseGauge() {
 
 void ResultScene::IncreaseJudgement(){
 	judgementIncreaseTime += DELTA_TIME_;
+
+
+	if (input_->IsTriggerKey(DIK_RETURN)) {
+		isSkipJudgement_ = true;
+	}
+
 	for (uint8_t i = 0u;i < static_cast<uint8_t>(NoteJudgement::Selection::Size);i++) {
 
-		float_t t = SingleCalculation::InverseLerp(judgementInformation_[i].increaseStartTime, judgementInformation_[i].increaseEndTime, judgementIncreaseTime);
-		t = std::clamp(t, 0.0f, 1.0f);
+		judgementInformation_[i].t = SingleCalculation::InverseLerp(judgementInformation_[i].increaseStartTime, judgementInformation_[i].increaseEndTime, judgementIncreaseTime);
+		judgementInformation_[i].t = std::clamp(judgementInformation_[i].t, 0.0f, 1.0f);
 
-		//スキップ
-		if (input_->IsTriggerKey(DIK_RETURN)) {
-			t = 1.0f;
+		//スキップされたら一気に満タンへ
+		if (isSkipJudgement_) {
+			judgementInformation_[i].t = 1.0f;
 		}
 
 		//各桁の値を求めていく
-		uint32_t value = static_cast<uint32_t>(static_cast<float_t>(judgementInformation_[i].value * t));
+		uint32_t value = static_cast<uint32_t>(static_cast<float_t>(judgementInformation_[i].value * judgementInformation_[i].t));
 
 		for (uint8_t j = 0u;j < ONE_THOUSAND_DIGIT_;j++) {
 			//各桁の数字を求める
@@ -348,7 +368,7 @@ void ResultScene::IncreaseJudgement(){
 	}
 
 	//コンボの増加へ
-	if (judgementIncreaseTime >= judgementInformation_[static_cast<uint8_t>(NoteJudgement::Selection::Miss)].increaseEndTime) {
+	if (isSkipJudgement_|| judgementIncreaseTime>= judgementInformation_[static_cast<uint8_t>(NoteJudgement::Selection::Miss)].increaseEndTime) {
 		currentState_ = ResultSceneState::IncreaseMaxCombo;
 	}
 }

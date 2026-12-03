@@ -262,8 +262,4 @@ private:
 	//処理終了(基本このクラスではいじらない)
 	bool isProcessEnd_ = false;
 
-	
-	int32_t audioHandle_ = -1;
-
-	
 };

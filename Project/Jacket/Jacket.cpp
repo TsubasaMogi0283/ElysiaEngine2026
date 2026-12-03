@@ -17,9 +17,6 @@ Jacket::Jacket() {
 }
 
 void Jacket::Initialize(const std::vector<uint32_t> jacketTextureHandleVector, const uint32_t& frameTextureHandle) {
-
-
-
 	//初期位置
 	const int32_t INITIAL_JACKET_POSITION_X = windowsSetup_->GetClientSize().x / 2;
 	//アセットの初期設定
@@ -122,7 +119,6 @@ void Jacket::Update() {
 
 			case Difficulty::Special:
 				//特別の色を設定
-				//虹でもあり?笑
 				specialHsv_.hue += 0.25f * DELTA_TIME_;
 				specialHsv_.hue -= std::floor(specialHsv_.hue);
 				frameColor = Color::HsvToRgb(specialHsv_);

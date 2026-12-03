@@ -106,12 +106,6 @@ private:
 	DisplayTitleSceneState currentState_ = DisplayTitleSceneState::StartSelect;
 
 private:
-	//テクスチャ管理クラス
-	Elysia::TextureManager* textureManager_ = nullptr;
-	//入力
-	Elysia::Input* input_ = nullptr;
-
-private:
 	//点滅間隔
 	const float_t FLASH_INTERVAL_ = 0.5f;
 	//高速点滅間隔
@@ -128,5 +122,7 @@ private:
 	float_t rapidFlashTime_ = 0.0f;
 	uint8_t rapidFlashCount_ = 0u;
 
+	//決定音のハンドル
+	int32_t decideHandle_ = -1;
 };
 
