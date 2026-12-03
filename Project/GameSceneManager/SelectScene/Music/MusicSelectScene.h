@@ -165,7 +165,7 @@ private:
 	std::vector<MusicJacket>musicJacketVector_ = {};
 
 	//現在選択している楽曲の番号
-	int32_t currentSelectedMusicNumber_ = -1;
+	int32_t currentSelectedMusicNumber_ = 0;
 	//現在再生中の楽曲番号
 	int32_t playingMusicNumber_ = -1;
 

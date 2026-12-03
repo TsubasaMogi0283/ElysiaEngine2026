@@ -89,6 +89,19 @@ void MusicSelectScene::Initialize(){
 		}
 	}
 
+
+	for (uint8_t i = 0u; i < musicJacketVector_.size(); i++) {
+		//現在選択中の楽曲からの番号差分
+		int32_t musicDifference = musicJacketVector_[i].index - currentSelectedMusicNumber_;
+
+		//座標の設定
+		Vector2<float_t> position = {
+			.x = static_cast<float_t>(musicDifference) * JACKET_INTERVAL_X_ + selectedJacketPositionX_ ,
+			.y = JACKET_INITIAL_POSITION_Y_
+		};
+		musicJacketVector_[i].mainSprite->SetPosition(position);
+	}
+
 	//決定
 	uint32_t decideTexturehandle = textureManager_->Load("Resources/Sprite/Select/Decide.png");
 	decideSprite_ = Elysia::Sprite::Create(decideTexturehandle);
@@ -142,17 +155,6 @@ void MusicSelectScene::Update(){
 	//各状態を実行
 	(this->*functionTable[static_cast<size_t>(currentState_)])();
 
-	for (uint8_t i = 0u; i < musicJacketVector_.size(); i++) {
-		//現在選択中の楽曲からの番号差分
-		int32_t musicDifference=musicJacketVector_[i].index - currentSelectedMusicNumber_;
-
-		//座標の設定
-		Vector2<float_t> position = {
-			.x = static_cast<float_t>(musicDifference) * JACKET_INTERVAL_X_ + selectedJacketPositionX_ ,
-			.y = JACKET_INITIAL_POSITION_Y_ 
-		};
-		musicJacketVector_[i].mainSprite->SetPosition(position);
-	}
 }
 
 void MusicSelectScene::DrawSprite(){
@@ -207,6 +209,19 @@ void MusicSelectScene::MusicSelect(){
 			musicJacketVector_[i].isSelected = false;
 			musicJacketVector_[i].mainSprite->SetScale({ .x = NO_SELECTED_SCALE_,.y = NO_SELECTED_SCALE_ });
 		}
+	}
+
+
+	for (uint8_t i = 0u; i < musicJacketVector_.size(); i++) {
+		//現在選択中の楽曲からの番号差分
+		int32_t musicDifference = musicJacketVector_[i].index - currentSelectedMusicNumber_;
+
+		//座標の設定
+		Vector2<float_t> position = {
+			.x = static_cast<float_t>(musicDifference) * JACKET_INTERVAL_X_ + selectedJacketPositionX_ ,
+			.y = JACKET_INITIAL_POSITION_Y_
+		};
+		musicJacketVector_[i].mainSprite->SetPosition(position);
 	}
 
 	// 選択曲が変わったときだけ再生し直す
