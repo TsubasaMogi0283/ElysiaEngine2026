@@ -58,7 +58,7 @@ void Elysia::ImGuiManager::BeginFrame() {
 	ImGui::NewFrame();
 
 	//ドッキング
-	ImGui::DockSpaceOverViewport();
+	ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
 }
 
 void Elysia::ImGuiManager::Draw() {
