@@ -6,11 +6,20 @@
  * @author 茂木翼
  */
 
+#include <imgui.h>
+#include "imgui_internal.h"
+#include <imgui_impl_dx12.h>
+#include <imgui_impl_win32.h>
 
  /// <summary>
  /// ElysiaEngine
  /// </summary>
 namespace Elysia {
+
+	/// <summary>
+	/// DirectX
+	/// </summary>
+	class DirectXSetup;
 
 	/// <summary>
 	/// ImGui管理クラス
@@ -20,7 +29,7 @@ namespace Elysia {
 		/// <summary>
 		/// コンストラクタ
 		/// </summary>
-		ImGuiManager() = default;
+		ImGuiManager();
 
 		/// <summary>
 		/// デストラクタ
@@ -60,6 +69,25 @@ namespace Elysia {
 		/// 解放
 		/// </summary>
 		void Finalize();
+
+	private:
+		/// <summary>
+		/// SRV初期化用
+		/// </summary>
+		/// <param name="info"></param>
+		/// <param name="outCpu"></param>
+		/// <param name="outGpu"></param>
+		static void ImGuiSrvAlloc([[maybe_unused]]ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* outCpu, D3D12_GPU_DESCRIPTOR_HANDLE* outGpu);
+
+		/// <summary>
+		/// 解放用
+		/// </summary>
+		static void ImGuiSrvFree([[maybe_unused]] ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE cpu, [[maybe_unused]] D3D12_GPU_DESCRIPTOR_HANDLE gpu);
+		
+	private:
+		//DirectXクラス
+		DirectXSetup* directXSetup_ = nullptr;
+
 
 	};
 

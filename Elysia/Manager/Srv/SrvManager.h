@@ -6,7 +6,9 @@
  * @author 茂木翼
  */
 
+#include <vector>
 #include "DirectXSetup.h"
+
 
 /// <summary>
 /// ElysiaEngine
@@ -114,6 +116,11 @@ namespace Elysia {
 		/// <param name="srvIndex"></param>
 		void SetGraphicsRootDescriptorTable(const UINT& rootParameterIndex, const uint32_t& srvIndex);
 
+		/// <summary>
+		/// ImGui用
+		/// </summary>
+		/// <param name="index"></param>
+		void Free(const uint32_t& index);
 
 	public:
 		/// <summary>
@@ -164,7 +171,8 @@ namespace Elysia {
 		//次に使用するSRVインデックス
 		uint32_t useIndex_ = 1u;
 
-
+		// privateに追加
+		std::vector<uint32_t> freeIndices_;
 
 	};
 

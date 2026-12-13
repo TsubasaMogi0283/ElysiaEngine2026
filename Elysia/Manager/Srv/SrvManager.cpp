@@ -16,22 +16,25 @@ void Elysia::SrvManager::Initialize(){
 	descriptorSize_ = DirectXSetup::GetInstance()->GetDevice()->
 		GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
-
 }
 
 uint32_t Elysia::SrvManager::Allocate(){
 
+	//返却されたスロットがあれば再利用する
+	if (!freeIndices_.empty()) {
+		uint32_t index = freeIndices_.back();
+		freeIndices_.pop_back();
+		return index;
+	}
+
 	//上限だったらasset
 	assert(useIndex_ < MAX_SRV_COUNT_);
-
 	//returnする番号を一旦記録しておく
 	int index = useIndex_;
-
 	//次のために番号を1進める
 	useIndex_++;
-	
 	//上で記録した番号をreturn
-	return index;;
+	return index;
 }
 
 
@@ -164,4 +167,11 @@ void Elysia::SrvManager::SetGraphicsRootDescriptorTable(const UINT& rootParamete
 	DirectXSetup::GetInstance()->GetCommandList()->SetGraphicsRootDescriptorTable(
 		rootParameterIndex,
 		GetGPUDescriptorHandle(srvIndex));
+}
+
+void Elysia::SrvManager::Free(const uint32_t& index){
+	//範囲チェック
+	assert(index < MAX_SRV_COUNT_);
+	//空きリストに戻す
+	freeIndices_.push_back(index);
 }
