@@ -221,7 +221,7 @@ namespace Elysia{
 		/// </summary>
 		/// <param name="filePath">CompilerするShaderファイルへのパス</param>
 		/// <param name="profile">Compilerに使用するProfile</param>
-		/// <returns></returns>
+		/// <returns>ブロブ</returns>
 		IDxcBlob* CompileShader(const std::wstring& filePath, const wchar_t* profile);
 
 		/// <summary>
@@ -230,7 +230,7 @@ namespace Elysia{
 		void StartDraw();
 
 		/// <summary>
-		/// 描画衆力
+		/// 描画終了
 		/// </summary>
 		void EndDraw();
 
@@ -259,7 +259,7 @@ namespace Elysia{
 		/// <summary>
 		/// デバイスの取得
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>デバイス</returns>
 		inline ComPtr<ID3D12Device> GetDevice() const {
 			return device_;
 		}
@@ -267,15 +267,23 @@ namespace Elysia{
 		/// <summary>
 		/// コマンドリストの取得
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>コマンドリスト</returns>
 		inline ComPtr<ID3D12GraphicsCommandList> GetCommandList() const {
 			return DirectXSetup::GetInstance()->commandList_;
 		}
 
 		/// <summary>
+		/// コマンドキューの取得
+		/// </summary>
+		/// <returns>コマンドキュー</returns>
+		inline ComPtr<ID3D12CommandQueue>GetCommandQueue()const {
+			return commandQueue_;
+		}
+
+		/// <summary>
 		/// DSVディスクリプタヒープの取得
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>DSVディスクリプタヒープ</returns>
 		inline ComPtr<ID3D12DescriptorHeap> GetDsvDescriptorHeap() const {
 			return  dsvDescriptorHeap_;
 		}

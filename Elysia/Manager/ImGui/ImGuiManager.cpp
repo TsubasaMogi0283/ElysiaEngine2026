@@ -6,7 +6,8 @@
 #include "DirectXSetup.h"
 #include "SrvManager.h"
 #include "RtvManager.h"
-
+#include <imgui.h>
+#include "imgui_internal.h"
 
 void Elysia::ImGuiManager::Initialize() {
 
@@ -24,13 +25,19 @@ void Elysia::ImGuiManager::Initialize() {
 	}
 
 	ImGui_ImplWin32_Init(WindowsSetup::GetInstance()->GetHwnd());
-	ImGui_ImplDX12_Init(
-		DirectXSetup::GetInstance()->GetDevice().Get(),
-		DirectXSetup::GetInstance()->GetSwapChain().swapChainDesc.BufferCount,
-		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
-		SrvManager::GetInstance()->GetSrvDescriptorHeap().Get(),
-		SrvManager::GetInstance()->GetSrvDescriptorHeap()->GetCPUDescriptorHandleForHeapStart(),
-		SrvManager::GetInstance()->GetSrvDescriptorHeap()->GetGPUDescriptorHandleForHeapStart());
+	ImGui_ImplDX12_InitInfo initInfo = {};
+	initInfo.Device = DirectXSetup::GetInstance()->GetDevice().Get();
+	initInfo.CommandQueue = DirectXSetup::GetInstance()->GetCommandQueue().Get();
+	initInfo.NumFramesInFlight = DirectXSetup::GetInstance()->GetSwapChain().swapChainDesc.BufferCount;
+	initInfo.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	initInfo.DSVFormat = DXGI_FORMAT_UNKNOWN;
+	initInfo.SrvDescriptorHeap = SrvManager::GetInstance()->GetSrvDescriptorHeap().Get();
+
+	ImGui_ImplDX12_Init(&initInfo);
+
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	// 任意: ウィンドウをOSウィンドウの外に出せるようにする
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 
 	// フォントテクスチャの作成
 	ImGui_ImplDX12_CreateDeviceObjects();
@@ -38,6 +45,9 @@ void Elysia::ImGuiManager::Initialize() {
 }
 
 void Elysia::ImGuiManager::BeginFrame() {
+	// ImGui描画のどこかの上部で
+	ImGui::DockSpaceOverViewport();
+
 	//フレーム始まり
 	ImGui_ImplDX12_NewFrame();
 	ImGui_ImplWin32_NewFrame();
@@ -49,6 +59,8 @@ void Elysia::ImGuiManager::BeginFrame() {
 
 
 void Elysia::ImGuiManager::Draw() {
+
+	
 	//描画
 	ImGui::Render();
 
