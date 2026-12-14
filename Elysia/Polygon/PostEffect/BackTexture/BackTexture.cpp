@@ -1,11 +1,12 @@
 #include "BackTexture.h"
 #include "imgui.h"
 
-#include "WindowsSetup.h"
-#include "PipelineManager.h"
-#include "TextureManager.h"
-#include "SrvManager.h"
-#include "RtvManager.h"
+#include <WindowsSetup.h>
+#include <PipelineManager.h>
+#include <TextureManager.h>
+#include <SrvManager.h>
+#include <RtvManager.h>
+#include <DsvManager.h>
 
 Elysia::BackTexture::BackTexture() {
 	//DirectXクラスの取得
@@ -14,6 +15,8 @@ Elysia::BackTexture::BackTexture() {
 	rtvManager_ = Elysia::RtvManager::GetInstance();
 	//SRV管理クラスの取得
 	srvManager_ = Elysia::SrvManager::GetInstance();
+	//DSV管理クラスの取得
+	dsvManager_ = Elysia::DsvManager::GetInstance();
 	//パイプライン管理クラスの取得
 	pipelineManager_ = Elysia::PipelineManager::GetInstance();
 }
@@ -37,10 +40,10 @@ void Elysia::BackTexture::Initialize(){
 
 void Elysia::BackTexture::PreDraw(){
 	
-	//RTの設定
+	//RTVの設定
 	const float RENDER_TARGET_CLEAR_VALUE[] = { color_.x,color_.y,color_.z,color_.w };
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
-		1, &rtvManager_->GetRtvHandle(rtvHandle_), false, &directXSetup_->GetDsvHandle());
+		1, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 
 	//RTVのクリア
 	directXSetup_->GetCommandList()->ClearRenderTargetView(
@@ -48,7 +51,7 @@ void Elysia::BackTexture::PreDraw(){
 
 	//Depthのクリア
 	directXSetup_->GetCommandList()->ClearDepthStencilView(
-		directXSetup_->GetDsvHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
+		dsvManager_->GetHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
 
 	//クライアントサイズの取得
 	uint32_t width = WindowsSetup::GetInstance()->GetClientSize().x;
@@ -56,10 +59,8 @@ void Elysia::BackTexture::PreDraw(){
 
 	//ビューポート
 	directXSetup_->GenerateViewport(width,height);
-	
 	//シザー矩形 
 	directXSetup_->GenerateScissor(width, height);
-	
 }
 
 void Elysia::BackTexture::Draw(){

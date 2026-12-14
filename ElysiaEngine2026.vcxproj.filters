@@ -349,6 +349,12 @@
     <Filter Include="Project\GameSceneManager\Selection\Select\Difficulty">
       <UniqueIdentifier>{1c6f3996-410f-4a32-a57c-b6aa168b23a5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Elysia\ソース ファイル\Manager\Dsv">
+      <UniqueIdentifier>{c897048d-2665-45c9-a27b-7c3a875fc793}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Elysia\ヘッダー ファイル\Manager\Dsv">
+      <UniqueIdentifier>{5aaf5f2d-6e2e-4b9f-baad-d1fdfcd01622}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Elysia\Audio\Audio.cpp">
@@ -638,6 +644,9 @@
     </ClCompile>
     <ClCompile Include="Project\GameSceneManager\SelectScene\Difficulty\DifficultySelectScene.cpp">
       <Filter>Project\GameSceneManager\Selection\Select\Difficulty</Filter>
+    </ClCompile>
+    <ClCompile Include="Elysia\Manager\Dsv\DsvManager.cpp">
+      <Filter>Elysia\ソース ファイル\Manager\Dsv</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1086,6 +1095,9 @@
     </ClInclude>
     <ClInclude Include="Project\GameSceneManager\SelectScene\Difficulty\DifficultySelectScene.h">
       <Filter>Project\GameSceneManager\Selection\Select\Difficulty</Filter>
+    </ClInclude>
+    <ClInclude Include="Elysia\Manager\Dsv\DsvManager.h">
+      <Filter>Elysia\ヘッダー ファイル\Manager\Dsv</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

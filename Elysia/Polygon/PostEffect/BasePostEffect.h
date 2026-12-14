@@ -36,6 +36,11 @@ namespace Elysia {
 	class SrvManager;
 
 	/// <summary>
+	/// DSV管理クラス
+	/// </summary>
+	class DsvManager;
+
+	/// <summary>
 	/// ポストエフェクトの基底クラス
 	/// </summary>
 	class BasePostEffect {
@@ -79,6 +84,8 @@ namespace Elysia {
 		Elysia::RtvManager* rtvManager_ = nullptr;
 		//SRV管理クラス
 		Elysia::SrvManager* srvManager_ = nullptr;
+		//DSV管理クラス
+		Elysia::DsvManager* dsvManager_ = nullptr;
 
 	protected:
 		//横

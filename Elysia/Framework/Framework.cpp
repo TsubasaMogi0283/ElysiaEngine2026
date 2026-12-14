@@ -63,6 +63,8 @@ void Elysia::Framework::Initialize() {
 	engineManagers_.srvManager_->Initialize();
 	//RTVの初期化
 	engineManagers_.rtvManager_->Initialize();
+	//DSVの初期化
+	engineManagers_.dsvManager_->Initialize();
 	///DirectX第2の初期化
 	engineManagers_.directXSetup_->SecondInitialize();
 

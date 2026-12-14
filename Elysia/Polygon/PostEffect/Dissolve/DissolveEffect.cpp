@@ -1,11 +1,12 @@
 #include "DissolveEffect.h"
 #include <imgui.h>
 
-#include"WindowsSetup.h"
-#include "PipelineManager.h"
-#include "SrvManager.h"
-#include "RtvManager.h"
-#include "Dissolve.h"
+#include <WindowsSetup.h>
+#include <PipelineManager.h>
+#include <SrvManager.h>
+#include <RtvManager.h>
+#include <DsvManager.h>
+#include <Dissolve.h>
 
 Elysia::DissolvePostEffect::DissolvePostEffect(){
 	//DirectXクラスの取得
@@ -16,6 +17,8 @@ Elysia::DissolvePostEffect::DissolvePostEffect(){
 	rtvManager_ = Elysia::RtvManager::GetInstance();
 	//SRV管理クラスの取得
 	srvManager_ = Elysia::SrvManager::GetInstance();
+	//DSV管理クラスの取得
+	dsvManager_ = DsvManager::GetInstance();
 }
 
 void Elysia::DissolvePostEffect::Initialize(){
@@ -40,13 +43,13 @@ void Elysia::DissolvePostEffect::PreDraw(){
 	const float_t CLEAR_COLOR[] = { color_.x,color_.y,color_.z,color_.w };
 	//RT
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
-		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &directXSetup_->GetDsvHandle());
+		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 	//クリア
 	directXSetup_->GetCommandList()->ClearRenderTargetView(
 		rtvManager_->GetRtvHandle(rtvHandle_), CLEAR_COLOR, 0u, nullptr);
 	//DSV
 	directXSetup_->GetCommandList()->ClearDepthStencilView(
-		directXSetup_->GetDsvHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
+		dsvManager_->GetHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
 
 	//ビューポート
 	directXSetup_->GenerateViewport(WindowsSetup::GetInstance()->GetClientSize().x, WindowsSetup::GetInstance()->GetClientSize().y);

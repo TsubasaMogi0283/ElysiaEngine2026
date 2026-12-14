@@ -6,10 +6,16 @@
 #include "PipelineManager.h"
 #include "SrvManager.h"
 #include "RtvManager.h"
+#include <DsvManager.h>
 #include "Vector4.h"
 
 Elysia::DirectXSetup::DirectXSetup() {
+	//インスタンスの取得
+	//ウィンドウクラス
 	windowsSetup_ = WindowsSetup::GetInstance();
+	//DSV管理クラス
+	dsvManager_ = DsvManager::GetInstance();
+
 }
 
 Elysia::DirectXSetup* Elysia::DirectXSetup::GetInstance() {
@@ -29,15 +35,12 @@ ComPtr<ID3D12DescriptorHeap> Elysia::DirectXSetup::GenerateDescriptorHeap(D3D12_
 		.NumDescriptors = numDescriptors,
 		//フラグの設定
 		.Flags = shaderVisible ? D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE : D3D12_DESCRIPTOR_HEAP_FLAG_NONE,
-
 	};
 	
 	//生成
 	HRESULT hr = DirectXSetup::GetInstance()->device_->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
 	assert(SUCCEEDED(hr));
-
 	return descriptorHeap;
-
 }
 
 ComPtr<ID3D12Resource> Elysia::DirectXSetup::CreateBufferResource(const size_t& sizeInBytes) {
@@ -71,63 +74,6 @@ ComPtr<ID3D12Resource> Elysia::DirectXSetup::CreateBufferResource(const size_t& 
 	assert(SUCCEEDED(hr));
 
 	return resource;
-}
-
-ComPtr<ID3D12Resource> Elysia::DirectXSetup::GenerateDepthStencilTextureResource(const uint32_t& width, const uint32_t& height) {
-	D3D12_RESOURCE_DESC resourceDesc{
-		//2次元
-		.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D,
-		//Textureの幅
-		.Width = width,
-		//Textureの高さ
-		.Height = height,
-		//奥行 or 配列Textureの配列数
-		.DepthOrArraySize = 1,
-		//mipmapの数
-		.MipLevels = 1,
-		//DepthStencilとして利用可能なフォーマット
-		.Format = DXGI_FORMAT_D24_UNORM_S8_UINT,		
-		//DepthStencilとして使う通知
-		.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL,
-	};
-	//サンプリングカウント。1固定
-	resourceDesc.SampleDesc.Count = 1;
-
-
-	//利用するHeapの設定
-	D3D12_HEAP_PROPERTIES heapProperties{
-		//VRAM上に作る
-		.Type = D3D12_HEAP_TYPE_DEFAULT,
-	};
-	
-	//深度値のクリア設定
-	D3D12_CLEAR_VALUE depthClearValue{
-		//フォーマット。Resourceと合わせる
-		.Format= DXGI_FORMAT_D24_UNORM_S8_UINT,
-	};
-	//1.0f(最大値)でクリア
-	depthClearValue.DepthStencil.Depth = 1.0f;
-
-
-	//Resourceの作成
-	ComPtr<ID3D12Resource> resource = nullptr;
-	HRESULT hr = Elysia::DirectXSetup::GetInstance()->device_->CreateCommittedResource(
-		//Heapの設定 
-		&heapProperties,
-		//Heapの特殊な設定。特になし。
-		D3D12_HEAP_FLAG_NONE,
-		//Resourceの設定
-		&resourceDesc,
-		//深度値を書き込む状態にしておく
-		D3D12_RESOURCE_STATE_DEPTH_WRITE,
-		//Clear最適値
-		&depthClearValue,
-		//作成するResourceポインタへのポインタ
-		IID_PPV_ARGS(&resource));
-	assert(SUCCEEDED(hr));
-
-	return resource;
-
 }
 
 #pragma region Initializeの所で使う関数
@@ -267,10 +213,9 @@ void Elysia::DirectXSetup::StopErrorWarning() {
 void Elysia::DirectXSetup::GenerateCommand() {
 	
 	//コマンドキューを生成する
-	HRESULT hr = {};
 	D3D12_COMMAND_QUEUE_DESC commandQueueDesc_{};
 	ComPtr<ID3D12CommandQueue> commandQueue = nullptr;
-	hr = DirectXSetup::GetInstance()->device_->CreateCommandQueue(&commandQueueDesc_, IID_PPV_ARGS(&commandQueue));
+	HRESULT hr = DirectXSetup::GetInstance()->device_->CreateCommandQueue(&commandQueueDesc_, IID_PPV_ARGS(&commandQueue));
 	//コマンドキューの生成が上手くいかなかったので起動できない
 	assert(SUCCEEDED(hr));
 
@@ -310,7 +255,7 @@ void Elysia::DirectXSetup::GenerateSwapChain() {
 		.Count = 1u,
 	};
 
-	DXGI_SWAP_CHAIN_DESC1 swapChainDesc={
+	swapChain_.swapChainDesc ={
 		//画面の幅。ウィンドウのクライアント領域を同じものにしておく
 		.Width = windowsSetup_->GetClientSize().x,
 		//画面の高さ。ウィンドウのクライアント領域を同じものにしておく
@@ -331,55 +276,23 @@ void Elysia::DirectXSetup::GenerateSwapChain() {
 	HRESULT hr = DirectXSetup::GetInstance()->dxgiFactory_->CreateSwapChainForHwnd(
 		DirectXSetup::GetInstance()->commandQueue_.Get(),
 		hwnd, 
-		&swapChainDesc, 
+		&swapChain_.swapChainDesc,
 		nullptr, 
 		nullptr, 
 		reinterpret_cast<IDXGISwapChain1**>(&DirectXSetup::GetInstance()->swapChain_));
 	assert(SUCCEEDED(hr));
 	
-	DirectXSetup::GetInstance()->swapChain_.swapChainDesc = swapChainDesc;
-
-}
-
-void Elysia::DirectXSetup::SetDepthStencilView() {
-	
-	ComPtr<ID3D12Resource> depthStencilResource = GenerateDepthStencilTextureResource(
-		windowsSetup_->GetClientSize().x,
-		windowsSetup_->GetClientSize().y);
-
-	ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap = GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
-
-	//DSVの設定
-	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
-	//Format 基本的にはResourceに合わせる
-	dsvDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	//2DTexture
-	dsvDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
-	//DSVHeapの先頭にDSVを作る
-	DirectXSetup::GetInstance()->device_->CreateDepthStencilView(
-		depthStencilResource.Get(), 
-		&dsvDesc, 
-		dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart());
-
-	DirectXSetup::GetInstance()->dsvDescriptorHeap_ = dsvDescriptorHeap;
-	DirectXSetup::GetInstance()->depthStencilResource_ = depthStencilResource;
 }
 
 void Elysia::DirectXSetup::PullResourcesFromSwapChain() {
-	 
-	HRESULT hr = DirectXSetup::GetInstance()->swapChain_.swapChain->GetBuffer(0, IID_PPV_ARGS(& DirectXSetup::GetInstance()->swapChain_.resource[0]));
-	//上手く取得できなければ起動できない
+	 //それぞれのスワップチェインのバッファを取得
+	HRESULT hr = swapChain_.swapChain->GetBuffer(0, IID_PPV_ARGS(&swapChain_.resource[0]));
 	assert(SUCCEEDED(hr));
-	hr = DirectXSetup::GetInstance()->swapChain_.swapChain->GetBuffer(1, IID_PPV_ARGS(& DirectXSetup::GetInstance()->swapChain_.resource[1]));
+	hr = swapChain_.swapChain->GetBuffer(1, IID_PPV_ARGS(&swapChain_.resource[1]));
 	assert(SUCCEEDED(hr));
 }
 
 void Elysia::DirectXSetup::GenerateFence() {
-
-	//上の2つはSwapChain用
-
-	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = DirectXSetup::GetInstance()->dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-	DirectXSetup::GetInstance()->dsvHandle_ = dsvHandle;
 
 	//Fence・・・CPUとGPUの同期を取るために利用するオブジェクト。
 	//			 GPUで値を書き込み、CPUで値を読み取ったりWindowsにメッセージ(Event)を送ったりできる
@@ -387,18 +300,12 @@ void Elysia::DirectXSetup::GenerateFence() {
 	//Event・・・Windowsへのメッセージなどのこと
 	//初期位置0でフェンスを作る
 	//EventはWindowsのものである
-	uint64_t fenceValue = 0;
-	ComPtr<ID3D12Fence> fence = nullptr;
-	HRESULT hr = DirectXSetup::GetInstance()->device_->CreateFence(fenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
+	HRESULT hr = DirectXSetup::GetInstance()->device_->CreateFence(fenceValue_, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_));
 	assert(SUCCEEDED(hr));
 
 	//FenceのSignalを待つためのイベントを作成する
-	HANDLE fenceEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
-	assert(fenceEvent != nullptr);
-
-	DirectXSetup::GetInstance()->fenceValue_ = fenceValue;
-	DirectXSetup::GetInstance()->fenceEvent_ = fenceEvent;
-	DirectXSetup::GetInstance()->fence_ = fence;
+	HANDLE fenceEvent_ = CreateEvent(NULL, FALSE, FALSE, NULL);
+	assert(fenceEvent_ != nullptr);
 }
 
 void Elysia::DirectXSetup::GenerateViewport(const uint32_t& width,const uint32_t& height) {
@@ -520,14 +427,10 @@ void Elysia::DirectXSetup::FirstInitialize() {
 	//Descriptor...view(作業方法)の情報を格納している場所
 	//DescriptorHeap...Descriptorを束ねたもの
 
-
 	//流れ
 	//1.DescriptorHeapを生成する
 	//2.swapChainからResourceを引っ張ってくる
 	//3.引っ張ってきたResourceに対してDescriptor上にRTVを作る
-
-	//DSVの設定
-	SetDepthStencilView();
 
 	//スワップチェーンを引っ張ってくる
 	PullResourcesFromSwapChain();
@@ -548,10 +451,7 @@ void Elysia::DirectXSetup::SecondInitialize() {
 
 	//フェンスを生成
 	GenerateFence();
-
 }
-
-
 
 void Elysia::DirectXSetup::UpdateFPS() {
 	//1/60秒ピッタリの時間
@@ -560,8 +460,6 @@ void Elysia::DirectXSetup::UpdateFPS() {
 	
 	//1/60秒よりわずかに短い時間
 	const std::chrono::microseconds MIN_CHECK_TIME(uint64_t(1000000.0f / 65.0f));
-
-
 
 	//現在時間を取得する
 	//VSync待ちが完了した時点での時間を取得する
@@ -587,85 +485,12 @@ void Elysia::DirectXSetup::UpdateFPS() {
 
 }
 
-
-
-IDxcBlob* Elysia::DirectXSetup::CompileShader(const std::wstring& filePath, const wchar_t* profile){
-	//DXCの初期化
-	//dxcCompilerを初期化
-	HRESULT hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&dxcUtils_));
-	assert(SUCCEEDED(hr));
-
-	hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&dxcCompiler_));
-	assert(SUCCEEDED(hr));
-
-	//現時点でincludeはしないが、includeに対応
-	hr = dxcUtils_->CreateDefaultIncludeHandler(&includeHandler_);
-	assert(SUCCEEDED(hr));
-
-	//1.HLSLファイルを読む
-	windowsSetup_->OutPutStringA(Convert::Text::ToString(std::format(L"Begin CompileShader,path:{},profile:{}\n", filePath, profile)));
-	//HLSLファイルを読む
-	IDxcBlobEncoding* shaderSource = nullptr;
-	hr = dxcUtils_->LoadFile(filePath.c_str(), nullptr, &shaderSource);
-	//読めなかったら止める
-	assert(SUCCEEDED(hr));
-	//読み込んだファイルの内容を設定する
-	DxcBuffer shaderSourceBuffer = {};
-	shaderSourceBuffer.Ptr = shaderSource->GetBufferPointer();
-	shaderSourceBuffer.Size = shaderSource->GetBufferSize();
-	shaderSourceBuffer.Encoding = DXC_CP_UTF8;
-
-	//2.Compileする
-	LPCWSTR arguments[] = {
-		filePath.c_str(),
-		L"-E",L"main",
-		L"-T",profile,
-		L"-Zi",L"-Qembed_debug",
-		L"-Od",
-		L"-Zpr",
-	};
-
-
-	//実際にShaderをコンパイルする
-	IDxcResult* shaderResult = nullptr;
-	hr = dxcCompiler_->Compile(&shaderSourceBuffer, arguments, _countof(arguments), includeHandler_.Get(), IID_PPV_ARGS(&shaderResult));
-	//コンパイルエラーではなくdxcが起動出来ないなど致命的な状況
-	assert(SUCCEEDED(hr));
-
-
-	//3.警告・エラーが出ていないかを確認する
-	//警告・エラーが出てたらログに出して止める
-	IDxcBlobUtf8* shaderError = nullptr;
-	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), nullptr);
-	if (shaderError != nullptr && shaderError->GetStringLength() != 0) {
-		windowsSetup_->OutPutStringA(shaderError->GetStringPointer());
-		assert(false);
-	}
-
-
-	//4.Compile結果を受け取って返す
-	//BLOB・・・BinaryLargeObject
-	IDxcBlob* shaderBlob = nullptr;
-	hr = shaderResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBlob), nullptr);
-	assert(SUCCEEDED(hr));
-	//成功したログを出す
-	windowsSetup_->OutPutStringA(Convert::Text::ToString(std::format(L"Compile Succeeded,path:{},profile:{}\n", filePath, profile)));
-	//もう使わないリソースを解放
-	shaderSource->Release();
-	shaderResult->Release();
-	//実行用のバイナリを返却
-	return shaderBlob;
-
-}
-
 void Elysia::DirectXSetup::StartDraw() {
 
 	////コマンドをキックする
 	//コマンドを積む・・・CommandListに処理を追加していくこと
 	//キックする・・・CommandQueueCommandListを渡してGPUの実行を開始すること
 	//画面をクリアするためのコマンドを積み、キックし、メインループを完成させる
-
-
 
 	//処理の内容
 	//1.BackBufferを決定する
@@ -676,8 +501,6 @@ void Elysia::DirectXSetup::StartDraw() {
 	//6.画面のスワップ(BackBufferとFrontBufferを入れ替える)
 	//7.次のフレーム用にCommandListを再準備
 
-	
-	
 	//スワップチェーンのバリアを張る
 	//TransitionBarrierの設定
 	//今回のバリアはTransition
@@ -685,14 +508,11 @@ void Elysia::DirectXSetup::StartDraw() {
 	//D3D12_RESOURCE_STATE_RENDER_TARGET...RTV使う用
 	SetResourceBarrierForSwapChain(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-
 	//描画先のRTVとDSVを設定する
-	//描画先のRTVを設定する
-	DirectXSetup::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), false, &DirectXSetup::GetInstance()->dsvHandle_);
+	DirectXSetup::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), false, &dsvManager_->GetHandle());
 	//指定した色で画面全体をクリアする
 	float_t clearColor[] = { 0.0f,0.0f,0.0f,1.0f };
 	DirectXSetup::GetInstance()->GetCommandList()->ClearRenderTargetView(RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), clearColor, 0, nullptr);
-
 
 	//ビューポートの生成
 	GenerateViewport(WindowsSetup::GetInstance()->GetClientSize().x, WindowsSetup::GetInstance()->GetClientSize().y);
