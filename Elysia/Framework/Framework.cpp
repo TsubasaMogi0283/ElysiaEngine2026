@@ -23,6 +23,8 @@ Elysia::Framework::Framework() {
 	engineManagers_.srvManager_ = Elysia::SrvManager::GetInstance();
 	//RTV
 	engineManagers_.rtvManager_ = Elysia::RtvManager::GetInstance();
+	//DSV
+	engineManagers_.dsvManager_ = Elysia::DsvManager::GetInstance();
 	//ImGui管理クラス
 	engineManagers_.imGuiManager_ = std::make_unique<Elysia::ImGuiManager>();
 	//パイプライン

@@ -7,6 +7,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 #include "RtvManager.h"
+#include <DsvManager.h>
 #include "Vignette.h"
 
 Elysia::VignettePostEffect::VignettePostEffect(){
@@ -17,7 +18,9 @@ Elysia::VignettePostEffect::VignettePostEffect(){
 	//RTV管理クラスの取得
 	rtvManager_ = Elysia::RtvManager::GetInstance();
 	//SRV管理クラスの取得
-	srvManager_ = Elysia::SrvManager::GetInstance();;
+	srvManager_ = Elysia::SrvManager::GetInstance();
+	//DSV管理クラス
+	dsvManager_ = Elysia::DsvManager::GetInstance();
 }
 
 void Elysia::VignettePostEffect::Initialize() {
@@ -42,13 +45,13 @@ void Elysia::VignettePostEffect::PreDraw() {
 	//RT
 	const float_t RENDER_TARGET_CLEAR_VALUE[] = {0.0f, 0.0f,0.0f,1.0f };
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
-		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &directXSetup_->GetDsvHandle());
+		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 	//クリア
 	directXSetup_->GetCommandList()->ClearRenderTargetView(
 		rtvManager_->GetRtvHandle(rtvHandle_), RENDER_TARGET_CLEAR_VALUE, 0u, nullptr);
 	//DSV
 	directXSetup_->GetCommandList()->ClearDepthStencilView(
-		directXSetup_->GetDsvHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
+		dsvManager_->GetHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
 
 	//ビューポート
 	directXSetup_->GenerateViewport(WindowsSetup::GetInstance()->GetClientSize().x, WindowsSetup::GetInstance()->GetClientSize().y);

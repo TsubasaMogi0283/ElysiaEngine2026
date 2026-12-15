@@ -13,14 +13,11 @@ Elysia::DirectXSetup::DirectXSetup() {
 	//インスタンスの取得
 	//ウィンドウクラス
 	windowsSetup_ = WindowsSetup::GetInstance();
-	//DSV管理クラス
-	dsvManager_ = DsvManager::GetInstance();
-
 }
 
 Elysia::DirectXSetup* Elysia::DirectXSetup::GetInstance() {
 	//関数内static変数として宣言する
-	static Elysia::DirectXSetup instance;
+	static DirectXSetup instance;
 	return &instance;
 }
 
@@ -304,7 +301,7 @@ void Elysia::DirectXSetup::GenerateFence() {
 	assert(SUCCEEDED(hr));
 
 	//FenceのSignalを待つためのイベントを作成する
-	HANDLE fenceEvent_ = CreateEvent(NULL, FALSE, FALSE, NULL);
+	fenceEvent_ = CreateEvent(NULL, FALSE, FALSE, NULL);
 	assert(fenceEvent_ != nullptr);
 }
 
@@ -509,7 +506,7 @@ void Elysia::DirectXSetup::StartDraw() {
 	SetResourceBarrierForSwapChain(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
 	//描画先のRTVとDSVを設定する
-	DirectXSetup::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), false, &dsvManager_->GetHandle());
+	DirectXSetup::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), false, &DsvManager::GetInstance()->GetHandle());
 	//指定した色で画面全体をクリアする
 	float_t clearColor[] = { 0.0f,0.0f,0.0f,1.0f };
 	DirectXSetup::GetInstance()->GetCommandList()->ClearRenderTargetView(RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), clearColor, 0, nullptr);

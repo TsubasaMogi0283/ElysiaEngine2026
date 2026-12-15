@@ -13,18 +13,19 @@ Elysia::DsvManager::DsvManager() {
 }
 
 Elysia::DsvManager* Elysia::DsvManager::GetInstance(){
-    static Elysia::DsvManager dsvManager;
+    static DsvManager dsvManager;
     return &dsvManager;
 }
 
 void Elysia::DsvManager::Initialize(){
+	
+	//ディスクリプタヒープの作成
+	dsvDescriptorHeap_ = directXSetup_->GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
+
 	//リソース生成
 	depthStencilResource_ = GenerateDepthStencilTextureResource(
 		windowsSetup_->GetClientSize().x,
 		windowsSetup_->GetClientSize().y);
-
-	//ディスクリプタヒープの作成
-	dsvDescriptorHeap_ = directXSetup_->GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, false);
 
 	//DSVの設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{

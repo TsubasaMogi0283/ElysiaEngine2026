@@ -7,7 +7,7 @@
 #include "TextureManager.h"
 #include "SrvManager.h"
 #include "RtvManager.h"
-
+#include <DsvManager.h>
 
 
 Elysia::GaussianFilter::GaussianFilter(){
@@ -19,6 +19,8 @@ Elysia::GaussianFilter::GaussianFilter(){
 	rtvManager_ = Elysia::RtvManager::GetInstance();
 	//SRV管理クラスの取得
 	srvManager_ = Elysia::SrvManager::GetInstance();
+	//DSV管理クラス
+	dsvManager_ = Elysia::DsvManager::GetInstance();
 }
 
 void Elysia::GaussianFilter::Initialize(){
@@ -31,9 +33,9 @@ void Elysia::GaussianFilter::Initialize(){
 
 
 	//RTV
-	const Vector4 RENDER_TARGET_CLEAR_VALUE = { 1.0f,0.0f,0.0f,1.0f };
+	color_ = { .x = 1.0f,.y=0.0f,.z = 0.0f,.w = 1.0f };
 	//リソース
-	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, RENDER_TARGET_CLEAR_VALUE);
+	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, color_);
 	//ハンドル
 	rtvHandle_= rtvManager_->Allocate("GaussianFilter");
 	//生成
@@ -49,16 +51,15 @@ void Elysia::GaussianFilter::Initialize(){
 
 void Elysia::GaussianFilter::PreDraw(){
 	
-	const float_t RENDER_TARGET_CLEAR_VALUE[] = { 1.0f,0.0f,0.0f,1.0f };
+	const float_t RENDER_TARGET_CLEAR_VALUE[] = { color_.x,color_.y,color_.z,color_.w };
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
-		1, &rtvManager_->GetRtvHandle(rtvHandle_), false, &directXSetup_->GetDsvHandle());
+		1, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 
 	directXSetup_->GetCommandList()->ClearRenderTargetView(
 		rtvManager_->GetRtvHandle(rtvHandle_), RENDER_TARGET_CLEAR_VALUE, 0, nullptr);
 
-
 	directXSetup_->GetCommandList()->ClearDepthStencilView(
-		directXSetup_->GetDsvHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
+		dsvManager_->GetHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 	//ビューポート
 	directXSetup_->GenerateViewport(WindowsSetup::GetInstance()->GetClientSize().x, WindowsSetup::GetInstance()->GetClientSize().y);

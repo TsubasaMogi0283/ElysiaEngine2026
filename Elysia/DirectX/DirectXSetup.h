@@ -202,7 +202,6 @@ namespace Elysia{
 		/// <returns></returns>
 		static ComPtr<ID3D12DescriptorHeap> GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 
-		
 		/// <summary>
 		/// 描画開始
 		/// </summary>
@@ -221,7 +220,6 @@ namespace Elysia{
 			CloseHandle(fenceEvent_);
 		};
 
-
 		/// <summary>
 		/// スワップチェインで使う変数をまとめた
 		/// </summary>
@@ -231,9 +229,7 @@ namespace Elysia{
 			DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
 		};
 
-
 	public:
-
 
 		/// <summary>
 		/// デバイスの取得
@@ -270,9 +266,6 @@ namespace Elysia{
 	private:
 		//ウィンドウズの設定クラス
 		WindowsSetup* windowsSetup_ = nullptr;
-		//DSV管理クラス
-		DsvManager* dsvManager_ = nullptr;
-
 	private:
 
 		//ファクトリー

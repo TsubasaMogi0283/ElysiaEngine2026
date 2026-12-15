@@ -1,4 +1,5 @@
 #include "SrvManager.h"
+#include <DsvManager.h>
 
 
 Elysia::SrvManager* Elysia::SrvManager::GetInstance(){
@@ -122,11 +123,9 @@ void Elysia::SrvManager::CreateSRVForDepthTexture(const uint32_t& handle){
 	};
 	
 	//リソースを持ってくる
-	ComPtr<ID3D12Resource> resource = DirectXSetup::GetInstance()->GetDepthStencilResource();
+	ComPtr<ID3D12Resource> resource = DsvManager::GetInstance()->GetDepthStencilResource();
 	//SRVの生成
 	DirectXSetup::GetInstance()->GetDevice()->CreateShaderResourceView(resource.Get(), &depthTextureSrvDesc, GetCPUDescriptorHandle(handle));
-
-
 }
 
 void Elysia::SrvManager::CreateSRVForPalette(const UINT& numElements, const UINT& structureByteStride, ID3D12Resource* resource, const uint32_t& handle){
