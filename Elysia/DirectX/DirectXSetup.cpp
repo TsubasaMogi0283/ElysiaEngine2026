@@ -125,7 +125,7 @@ void Elysia::DirectXSetup::SelectAdapter() {
 
 	}
 	//適切なアダプタが見つからなかったので起動できない
-	assert(useAdapter != nullptr);
+	assert(useAdapter);
 	
 	//更新したデータをメンバ変数にまた保存
 	DirectXSetup::GetInstance()->dxgiFactory_ = dxgiFactory;
@@ -158,7 +158,7 @@ void Elysia::DirectXSetup::GenerateD3D12Device() {
 	}
 
 	//デバイスの生成が上手くいかなかったので起動できない
-	assert(DirectXSetup::GetInstance()->device_ != nullptr);
+	assert(DirectXSetup::GetInstance()->device_);
 	windowsSetup_->OutPutStringA("Complete create D3D12Device!!!\n");
 
 }
@@ -302,7 +302,7 @@ void Elysia::DirectXSetup::GenerateFence() {
 
 	//FenceのSignalを待つためのイベントを作成する
 	fenceEvent_ = CreateEvent(NULL, FALSE, FALSE, NULL);
-	assert(fenceEvent_ != nullptr);
+	assert(fenceEvent_);
 }
 
 void Elysia::DirectXSetup::GenerateViewport(const uint32_t& width,const uint32_t& height) {
@@ -358,31 +358,6 @@ void Elysia::DirectXSetup::SetResourceBarrier(const ComPtr<ID3D12Resource>& reso
 
 }
 
-void Elysia::DirectXSetup::SetResourceBarrierForSwapChain(const D3D12_RESOURCE_STATES& beforeState,const D3D12_RESOURCE_STATES& afterState){
-
-	//TransitionBarrierを張るコード
-	//現在のResourceStateを設定する必要がある → ResourceがどんなStateなのかを追跡する必要がある
-	//追跡する仕組みはStateTrackingという
-	
-	//コマンドを積みこんで確定させる
-	//これから書き込むバックバッファのインデックスを取得
-	DirectXSetup::GetInstance()->backBufferIndex_ = DirectXSetup::GetInstance()->swapChain_.swapChain->GetCurrentBackBufferIndex();
-	D3D12_RESOURCE_BARRIER barrier = {
-		//タイプを設定
-		.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION,
-		//Noneにする
-		.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE,
-	};
-	//バリアを張る対象のリソース。現在のバックバッファに対して行う
-	barrier.Transition.pResource = DirectXSetup::GetInstance()->swapChain_.resource[DirectXSetup::GetInstance()->backBufferIndex_].Get();
-	//遷移前(現在)のResourceState
-	barrier.Transition.StateBefore = beforeState;
-	//遷移後のResourceState
-	barrier.Transition.StateAfter = afterState;
-	//TransitionBarrierを張る
-	DirectXSetup::GetInstance()->GetCommandList()->ResourceBarrier(1, &barrier);
-
-}
 
 //FPS固定初期化
 void Elysia::DirectXSetup::InitializeFPS() {
@@ -503,7 +478,11 @@ void Elysia::DirectXSetup::StartDraw() {
 	//今回のバリアはTransition
 	//D3D12_RESOURCE_STATE_PRESENT...見せるモード
 	//D3D12_RESOURCE_STATE_RENDER_TARGET...RTV使う用
-	SetResourceBarrierForSwapChain(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+	//SetResourceBarrierForSwapChain(D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
+	DirectXSetup::GetInstance()->backBufferIndex_ = DirectXSetup::GetInstance()->swapChain_.swapChain->GetCurrentBackBufferIndex();
+	SetResourceBarrier(DirectXSetup::GetInstance()->swapChain_.resource[DirectXSetup::GetInstance()->backBufferIndex_], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+
 
 	//描画先のRTVとDSVを設定する
 	DirectXSetup::GetInstance()->GetCommandList()->OMSetRenderTargets(1, &RtvManager::GetInstance()->GetRtvHandle(backBufferIndex_), false, &DsvManager::GetInstance()->GetHandle());
@@ -522,9 +501,8 @@ void Elysia::DirectXSetup::EndDraw() {
 	//ここがflameの最後
 	//画面に描く処理は「全て終わり」、画面に映すので、状態を遷移
 	//今回はRenderTargetからPresentにする
-	
-	SetResourceBarrierForSwapChain(D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
-
+	DirectXSetup::GetInstance()->backBufferIndex_ = DirectXSetup::GetInstance()->swapChain_.swapChain->GetCurrentBackBufferIndex();
+	SetResourceBarrier(DirectXSetup::GetInstance()->swapChain_.resource[DirectXSetup::GetInstance()->backBufferIndex_], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 
 	//コマンドリストの内容を確定させる。全てのコマンドを積んでからCloseすること
 	HRESULT hr = DirectXSetup::GetInstance()->GetCommandList()->Close();

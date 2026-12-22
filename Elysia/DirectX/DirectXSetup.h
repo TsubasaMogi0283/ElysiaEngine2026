@@ -157,13 +157,6 @@ namespace Elysia{
 		/// <param name="afterState"></param>
 		void SetResourceBarrier(const ComPtr<ID3D12Resource>& resource, const D3D12_RESOURCE_STATES& beforeState, const D3D12_RESOURCE_STATES& afterState);
 
-		/// <summary>
-		/// リソースバリアの設定(スワップチェイン用)
-		/// </summary>
-		/// <param name="beforeState"></param>
-		/// <param name="afterState"></param>
-		void SetResourceBarrierForSwapChain(const D3D12_RESOURCE_STATES& beforeState, const D3D12_RESOURCE_STATES& afterState);
-
 	private:
 		/// <summary>
 		/// FPS固定初期化
