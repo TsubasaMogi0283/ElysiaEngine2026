@@ -3,8 +3,6 @@
 
 #include "WindowsSetup.h"
 #include "Convert.h"
-#include "PipelineManager.h"
-#include "SrvManager.h"
 #include "RtvManager.h"
 #include <DsvManager.h>
 #include "Vector4.h"
@@ -20,7 +18,6 @@ Elysia::DirectXSetup* Elysia::DirectXSetup::GetInstance() {
 	static DirectXSetup instance;
 	return &instance;
 }
-
 
 ComPtr<ID3D12DescriptorHeap> Elysia::DirectXSetup::GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE heapType,UINT numDescriptors, bool shaderVisible) {
 
@@ -84,9 +81,7 @@ void Elysia::DirectXSetup::GenerateDXGIFactory() {
 		debugController->EnableDebugLayer();
 		//さらにGPU側でもチェックを行うようにする
 		debugController->SetEnableGPUBasedValidation(TRUE);
-
 	}
-
 #endif 
 	
 }

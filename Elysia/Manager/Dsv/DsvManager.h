@@ -10,6 +10,8 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <cstdint>
+#include <array>
+
 using Microsoft::WRL::ComPtr;
 
 /// <summary>
@@ -102,6 +104,13 @@ namespace Elysia {
 			return depthStencilResource_;
 		}
 
+		/// <summary>
+		/// 番号の保存
+		/// </summary>
+		/// <param name="name"></param>
+		/// <returns></returns>
+		uint8_t Allocate(const std::string& name);
+
 	private:
 		//ウィンドウ
 		WindowsSetup* windowsSetup_ = nullptr;
@@ -111,9 +120,29 @@ namespace Elysia {
 	private:
 		//DSV
 		ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_ = nullptr;
+
+		/// <summary>
+		/// 情報
+		/// </summary>
+		struct DsvInformation {
+			//リソース
+			ComPtr<ID3D12Resource> resource = nullptr;
+			//ハンドル
+			D3D12_CPU_DESCRIPTOR_HANDLE handle = {};
+			//名前
+			std::string name = "";
+			//インデックス
+			int8_t index = 0u;
+		};
 		//リソース
 		ComPtr<ID3D12Resource> depthStencilResource_ = nullptr;
 		//ハンドル
 		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_ = {};
+
+		//情報コンテナ
+		int8_t index_ = -1;
+		static const uint8_t INFORMATION_SIZE_ = 12u;
+		std::array<DsvInformation, INFORMATION_SIZE_> informationArray_ = {};
+
 	};
 }

@@ -79,7 +79,6 @@ ComPtr<ID3D12Resource> Elysia::DsvManager::GenerateDepthStencilTextureResource(c
 	//1.0f(最大値)でクリア
 	depthClearValue.DepthStencil.Depth = 1.0f;
 
-
 	//Resourceの作成
 	ComPtr<ID3D12Resource> resource = nullptr;
 	HRESULT hr = Elysia::DirectXSetup::GetInstance()->GetDevice()->CreateCommittedResource(
@@ -98,5 +97,41 @@ ComPtr<ID3D12Resource> Elysia::DsvManager::GenerateDepthStencilTextureResource(c
 	assert(SUCCEEDED(hr));
 
 	return resource;
+
+}
+
+uint8_t Elysia::DsvManager::Allocate(const std::string& name){
+
+	// 既存なら番号を返す（使用済みの範囲だけ調べる）
+	for (uint32_t i = 0u; i < index_; ++i) {
+		if (informationArray_[i].name == name) {
+			return static_cast<uint8_t>(i);
+		}
+	}
+
+	// 新しく作る場合だけ上限を確認
+	assert(index_ < INFORMATION_SIZE_);
+
+	const uint32_t index = index_++;
+	DsvInformation& info = informationArray_[index];
+	info.name = name;
+	info.resource = GenerateDepthStencilTextureResource(
+		windowsSetup_->GetClientSize().x,
+		windowsSetup_->GetClientSize().y);
+
+	// ヒープ内の位置をずらす
+	info.handle = dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+	info.handle.ptr += static_cast<SIZE_T>(index) *
+		directXSetup_->GetDevice()->GetDescriptorHandleIncrementSize(
+			D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+
+	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{
+		.Format = DXGI_FORMAT_D24_UNORM_S8_UINT,
+		.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D,
+	};
+	directXSetup_->GetDevice()->CreateDepthStencilView(
+		info.resource.Get(), &dsvDesc, info.handle);
+
+	return static_cast<uint8_t>(index);
 
 }

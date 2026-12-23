@@ -74,7 +74,7 @@ namespace Elysia {
 		/// </summary>
 		/// <returns>ディスクリプタヒープ</returns>
 		inline ComPtr<ID3D12DescriptorHeap> GetRtvDescriptorHeap() const {
-			return  rtvDescriptorHeap_;
+			return  descriptorHeap_;
 		}
 
 		// <summary>
@@ -83,7 +83,7 @@ namespace Elysia {
 		// <param name="number">数</param>
 		// <returns>ハンドル</returns>
 		inline D3D12_CPU_DESCRIPTOR_HANDLE& GetRtvHandle(const uint32_t& number) {
-			return rtvHandles_[number];
+			return handles_[number];
 		}
 
 	public:
@@ -109,26 +109,26 @@ namespace Elysia {
 	private:
 
 		//最大のサイズ
-		static const uint32_t RTV_DESCRIPTOR_SIZE_ = 32u;
+		static const uint32_t INFORMATION_SIZE_ = 32u;
 		//インデックス
 		uint32_t index_ = 0;
 
 		//ディスクリプタ
-		ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_ = nullptr;
+		ComPtr<ID3D12DescriptorHeap> descriptorHeap_ = nullptr;
 		//ハンドル
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles_[RTV_DESCRIPTOR_SIZE_];
+		D3D12_CPU_DESCRIPTOR_HANDLE handles_[INFORMATION_SIZE_];
 
 		/// <summary>
 		/// RTVの情報
 		/// </summary>
-		struct RTVInformation {
+		struct information {
 			//PostEffect名
 			std::string name;
 			//index
 			uint32_t index;
 
 		};
-		std::array<RTVInformation, RTV_DESCRIPTOR_SIZE_ > rtvInformation_={};
+		std::array<information, INFORMATION_SIZE_ > informationArray_={};
 
 	};
 };

@@ -120,12 +120,12 @@ ComPtr<ID3D12Resource>  Elysia::RtvManager::CreateRenderTextureResourceForDepth(
 
 uint32_t  Elysia::RtvManager::Allocate(const std::string& name){
 	//上限だったらasset
-	assert(index_ < RTV_DESCRIPTOR_SIZE_);
+	assert(index_ < INFORMATION_SIZE_);
 
 	//既存だったらindexを返す
-	for (uint32_t i = 0u; i < RTV_DESCRIPTOR_SIZE_; i++) {
-		if (rtvInformation_[i].name == name) {
-			uint32_t index = rtvInformation_[i].index;
+	for (uint32_t i = 0u; i < INFORMATION_SIZE_; i++) {
+		if (informationArray_[i].name == name) {
+			uint32_t index = informationArray_[i].index;
 			return index;
 		}
 	}
@@ -136,8 +136,8 @@ uint32_t  Elysia::RtvManager::Allocate(const std::string& name){
 	//次のために番号を1進める
 	index_++;
 
-	rtvInformation_[index].name = name;
-	rtvInformation_[index].index =index;
+	informationArray_[index].name = name;
+	informationArray_[index].index =index;
 
 	//上で記録した番号をreturn
 	return index;
@@ -156,18 +156,18 @@ void  Elysia::RtvManager::GenerateRenderTargetView(const ComPtr<ID3D12Resource>&
 	if (handle == 0) {
 		//ディスクリプタの先頭を取得する
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvStartHandle;
-		rtvStartHandle = rtvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-		rtvHandles_[0] = rtvStartHandle;
+		rtvStartHandle = descriptorHeap_->GetCPUDescriptorHandleForHeapStart();
+		handles_[0] = rtvStartHandle;
 	}
 	else {
 		//ハンドルを計算
-		rtvHandles_[handle].ptr = rtvHandles_[handle - 1].ptr + DirectXSetup::GetInstance()->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);;
+		handles_[handle].ptr = handles_[handle - 1].ptr + DirectXSetup::GetInstance()->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);;
 
 	}
 
 	//RTVの作成(本体)
 	DirectXSetup::GetInstance()->GetDevice()->CreateRenderTargetView(
-		resource.Get(), &rtvDesc, rtvHandles_[handle]);
+		resource.Get(), &rtvDesc, handles_[handle]);
 }
 
 void Elysia::RtvManager::Initialize(){
@@ -175,16 +175,6 @@ void Elysia::RtvManager::Initialize(){
 	//Viewは作業方法
 	
 	//DescriptorHeapを作る
-	rtvDescriptorHeap_ = DirectXSetup::GetInstance()->GenerateDescriptorHeap(
-		D3D12_DESCRIPTOR_HEAP_TYPE_RTV, RTV_DESCRIPTOR_SIZE_, false);
-
-	//RTVの設定
-	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
-	//出力結果をSRGBに変換して書き込む
-	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;	
-	//2dテクスチャとして書き込む
-	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;			
+	descriptorHeap_ = DirectXSetup::GetInstance()->GenerateDescriptorHeap(
+		D3D12_DESCRIPTOR_HEAP_TYPE_RTV, INFORMATION_SIZE_, false);		
 }
-
-
-
