@@ -96,8 +96,9 @@ namespace Elysia {
 		/// <summary>
 		/// DepthTexture用のSRVを作成
 		/// </summary>
+		/// <param name="resource">リソース</param>
 		/// <param name="handle">ハンドル</param>
-		void CreateSRVForDepthTexture(const uint32_t& handle);
+		void CreateSRVForDepthTexture(ComPtr<ID3D12Resource> resource, const uint32_t& handle);
 
 		/// <summary>
 		/// Palette用のSRVを生成

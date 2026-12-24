@@ -103,7 +103,7 @@ namespace Elysia {
 		/// RTV作成
 		/// </summary>
 		/// <param name="resource">リソース</param>
-		/// <param name="handle">ハンドル</param>
+		/// <param name="handle">ハンドル(Allocateで返された値)</param>
 		void GenerateRenderTargetView(const ComPtr<ID3D12Resource>& resource, const uint32_t& handle);
 
 	private:

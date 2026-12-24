@@ -108,7 +108,7 @@ void Elysia::SrvManager::CreateSRVForRenderTexture(ID3D12Resource* resource,cons
 
 }
 
-void Elysia::SrvManager::CreateSRVForDepthTexture(const uint32_t& handle){
+void Elysia::SrvManager::CreateSRVForDepthTexture(ComPtr<ID3D12Resource> resource, const uint32_t& handle){
 
 	//情報を設定
 	D3D12_TEX2D_SRV tex2DRV = {
@@ -122,8 +122,6 @@ void Elysia::SrvManager::CreateSRVForDepthTexture(const uint32_t& handle){
 	
 	};
 	
-	//リソースを持ってくる
-	ComPtr<ID3D12Resource> resource = DsvManager::GetInstance()->GetDepthStencilResource();
 	//SRVの生成
 	DirectXSetup::GetInstance()->GetDevice()->CreateShaderResourceView(resource.Get(), &depthTextureSrvDesc, GetCPUDescriptorHandle(handle));
 }

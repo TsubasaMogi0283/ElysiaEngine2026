@@ -11,6 +11,7 @@
 #include <wrl.h>
 #include <cstdint>
 #include <array>
+#include <string>
 
 using Microsoft::WRL::ComPtr;
 
@@ -93,23 +94,22 @@ namespace Elysia {
 		/// </summary>
 		/// <returns></returns>
 		inline D3D12_CPU_DESCRIPTOR_HANDLE& GetHandle() {
-			return dsvHandle_;
+			return informationArray_[0].handle;
 		}
 
 		/// <summary>
-		/// Depthリソースの取得
+		/// DSVの生成
 		/// </summary>
-		/// <returns></returns>
-		inline ComPtr<ID3D12Resource> GetDepthStencilResource() const {
-			return depthStencilResource_;
-		}
+		/// <param name="resource">リソース</param>
+		/// <param name="handle">ハンドル</param>
+		void GenerateDepthStencilView(const ComPtr<ID3D12Resource>& resource, const uint32_t& handle);
 
 		/// <summary>
 		/// 番号の保存
 		/// </summary>
 		/// <param name="name"></param>
 		/// <returns></returns>
-		uint8_t Allocate(const std::string& name);
+		int8_t Allocate(const std::string& name);
 
 	private:
 		//ウィンドウ
@@ -125,8 +125,6 @@ namespace Elysia {
 		/// 情報
 		/// </summary>
 		struct DsvInformation {
-			//リソース
-			ComPtr<ID3D12Resource> resource = nullptr;
 			//ハンドル
 			D3D12_CPU_DESCRIPTOR_HANDLE handle = {};
 			//名前
@@ -136,8 +134,6 @@ namespace Elysia {
 		};
 		//リソース
 		ComPtr<ID3D12Resource> depthStencilResource_ = nullptr;
-		//ハンドル
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_ = {};
 
 		//情報コンテナ
 		int8_t index_ = -1;

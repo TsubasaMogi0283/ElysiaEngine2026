@@ -145,24 +145,19 @@ uint32_t  Elysia::RtvManager::Allocate(const std::string& name){
 
 void  Elysia::RtvManager::GenerateRenderTargetView(const ComPtr<ID3D12Resource>& resource,const uint32_t& handle){
 	//RTVの設定
-	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc{};
-	//出力結果をSRGBに変換して書き込む
-	rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-	
-	//handleはAllocateで返された値を使ってね
+	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc={
+		.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D,
+	};
 
 	//0の時だけ少し違うので専用のものを作成
 	if (handle == 0) {
 		//ディスクリプタの先頭を取得する
-		D3D12_CPU_DESCRIPTOR_HANDLE rtvStartHandle;
-		rtvStartHandle = descriptorHeap_->GetCPUDescriptorHandleForHeapStart();
-		handles_[0] = rtvStartHandle;
+		handles_[0] = descriptorHeap_->GetCPUDescriptorHandleForHeapStart();
 	}
 	else {
 		//ハンドルを計算
-		handles_[handle].ptr = handles_[handle - 1].ptr + DirectXSetup::GetInstance()->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);;
-
+		handles_[handle].ptr = handles_[handle - 1].ptr + DirectXSetup::GetInstance()->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 	}
 
 	//RTVの作成(本体)
@@ -173,7 +168,6 @@ void  Elysia::RtvManager::GenerateRenderTargetView(const ComPtr<ID3D12Resource>&
 void Elysia::RtvManager::Initialize(){
 	//Resourceに対して作業を行うにはViewが必要
 	//Viewは作業方法
-	
 	//DescriptorHeapを作る
 	descriptorHeap_ = DirectXSetup::GetInstance()->GenerateDescriptorHeap(
 		D3D12_DESCRIPTOR_HEAP_TYPE_RTV, INFORMATION_SIZE_, false);		
