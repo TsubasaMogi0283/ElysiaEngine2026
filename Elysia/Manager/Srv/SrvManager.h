@@ -7,6 +7,7 @@
  */
 
 #include <vector>
+#include <array>
 #include "DirectXSetup.h"
 
 
@@ -57,10 +58,11 @@ namespace Elysia {
 		void Initialize();
 
 		/// <summary>
-		/// 加算していく
+		/// 格納している番号
 		/// </summary>
+		/// <param name="name"></param>
 		/// <returns></returns>
-		uint32_t Allocate();
+		uint32_t Allocate(const std::string& name);
 
 		/// <summary>
 		/// 描画前処理
@@ -155,9 +157,20 @@ namespace Elysia {
 			return  descriptorHeap_;
 		}
 
+		/// <summary>
+		/// 情報
+		/// </summary>
+		struct Information {
+			//名前
+			std::string name = "";
+			//インデックス
+			int32_t index = -1;
+
+		};
+
 	private:
 		//最大SRV数
-		const uint32_t MAX_SRV_COUNT_ = 4048u;
+		static const int32_t MAX_SRV_COUNT_ = 512;
 
 		//SRV用のデスクリプタサイズ
 		uint32_t descriptorSize_ = 0;
@@ -170,7 +183,9 @@ namespace Elysia {
 		D3D12_GPU_DESCRIPTOR_HANDLE handleGPU_ = {};
 
 		//次に使用するSRVインデックス
-		uint32_t useIndex_ = 1u;
+		int32_t useIndex_ = 1u;
+		std::array<Information, MAX_SRV_COUNT_>informationArray_ = {};
+
 
 		// privateに追加
 		std::vector<uint32_t> freeIndices_;

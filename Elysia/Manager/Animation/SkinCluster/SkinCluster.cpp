@@ -21,6 +21,8 @@ void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelDat
     paletteResource->Map(0u, nullptr, reinterpret_cast<void**>(&wellForGPU));
     //spanを使ってアクセスするようにする
     mappedPalette = { wellForGPU,skeleton.joints.size() };
+
+    //SRV
     srvIndex = srvManager->Allocate();
     paletteSrvHandle.first = srvManager->GetCPUDescriptorHandle(srvIndex);
     paletteSrvHandle.second = srvManager->GetGPUDescriptorHandle(srvIndex);
@@ -28,8 +30,6 @@ void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelDat
 
     //Palette用のSRVの生成
     srvManager->CreateSRVForPalette(static_cast<UINT>(skeleton.joints.size()), sizeof(WellForGPU), paletteResource.Get(), srvIndex);
-
-
 
     //influence用のリソースを生成
     //頂点ごとにinfluence情報

@@ -56,7 +56,7 @@ int32_t Elysia::TextureManager::Load(const std::string& filePath) {
 	}
 
 	//読み込むたびにインデックスを増やし重複を防ごう
-	textureManager->index_ = Elysia::SrvManager::GetInstance()->Allocate();
+	textureManager->index_ = Elysia::SrvManager::GetInstance()->Allocate(filePath);
 
 	//読み込んだデータを保存
 	TextureInformation textureInfo;

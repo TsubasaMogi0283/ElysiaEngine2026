@@ -87,9 +87,5 @@ namespace Elysia {
 	private:
 		//DirectXクラス
 		DirectXSetup* directXSetup_ = nullptr;
-
-
 	};
-
 };
-

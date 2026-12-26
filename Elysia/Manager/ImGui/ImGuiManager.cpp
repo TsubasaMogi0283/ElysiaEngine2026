@@ -27,7 +27,6 @@ void Elysia::ImGuiManager::Initialize() {
 
 	}
 
-
 	ImGui_ImplWin32_Init(WindowsSetup::GetInstance()->GetHwnd());
 	ImGui_ImplDX12_InitInfo initInfo = {};
 	initInfo.Device = directXSetup_->GetDevice().Get();
@@ -86,7 +85,7 @@ void Elysia::ImGuiManager::Finalize() {
 
 void Elysia::ImGuiManager::ImGuiSrvAlloc([[maybe_unused]]ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* outCpu, D3D12_GPU_DESCRIPTOR_HANDLE* outGpu){
 	SrvManager* srv = SrvManager::GetInstance();
-	uint32_t index = srv->Allocate();
+	uint32_t index = srv->Allocate("ImGuiAlloc");
 	*outCpu = srv->GetCPUDescriptorHandle(index);
 	*outGpu = srv->GetGPUDescriptorHandle(index);
 }
