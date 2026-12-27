@@ -26,16 +26,16 @@ Elysia::VignettePostEffect::VignettePostEffect(){
 void Elysia::VignettePostEffect::Initialize() {
 
 	//RTV用のリソースを生成
-	const Vector4 RENDER_TARGET_CLEAR_VALUE = { .x = color_.x,.y = color_.y,.z = color_.z,.w = color_.w };
+	color_ = { .x = color_.x,.y = color_.y,.z = color_.z,.w = color_.w };
 	//リソースの生成
-	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, RENDER_TARGET_CLEAR_VALUE);
+	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, color_);
 	//ハンドルの取得
 	rtvHandle_ = rtvManager_->Allocate("Vignette");
 	//RTVの生成
 	rtvManager_->GenerateRenderTargetView(rtvResource_, rtvHandle_);
 
 	//ハンドルの取得
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("Vignette");
 	//SRVの生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 
@@ -43,7 +43,7 @@ void Elysia::VignettePostEffect::Initialize() {
 
 void Elysia::VignettePostEffect::PreDraw() {
 	//RT
-	const float_t RENDER_TARGET_CLEAR_VALUE[] = {0.0f, 0.0f,0.0f,1.0f };
+	const float_t RENDER_TARGET_CLEAR_VALUE[] = {color_.x, color_.y, color_.z, color_.w};
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
 		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 	//クリア

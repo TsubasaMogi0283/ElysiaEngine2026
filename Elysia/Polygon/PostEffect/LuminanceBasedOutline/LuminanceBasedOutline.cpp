@@ -22,9 +22,9 @@ Elysia::LuminanceBasedOutline::LuminanceBasedOutline(){
 
 void Elysia::LuminanceBasedOutline::Initialize(){
 	//RTV
-	const Vector4 RENDER_TARGET_CLEAR_VALUE = { 0.1f,0.1f,0.7f,1.0f };
+	color_ = { 0.1f,0.1f,0.7f,1.0f };
 	//リソースの生成
-	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, RENDER_TARGET_CLEAR_VALUE);
+	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, color_);
 	//ハンドル
 	rtvHandle_ = rtvManager_->Allocate("LuminanceBasedOutLine");
 	//生成
@@ -33,14 +33,14 @@ void Elysia::LuminanceBasedOutline::Initialize(){
 
 	//SRV
 	//ハンドル
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("LuminanceBasedOutline");
 	//生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 }
 
 void Elysia::LuminanceBasedOutline::PreDraw(){
 	
-	const float_t RENDER_TARGET_CLEAR_VALUE[] = { 0.1f,0.1f,0.7f,1.0f };
+	const float_t RENDER_TARGET_CLEAR_VALUE[] = { color_.x, color_.y, color_.z, color_.w };
 	//RT
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
 		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());

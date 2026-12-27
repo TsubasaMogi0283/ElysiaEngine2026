@@ -147,7 +147,7 @@ void MainScene::Initialize() {
 	//生成
 	player_ = std::make_unique<Player>();
 	player_->SetJudgementLine(judgementLine_.get());
-	player_->Initialize(playerModelhandle, playerAnimationHandleVector);
+	player_->Initialize(playerModelhandle, playerAnimationHandleVector,"Man");
 	const float_t PLAYER_SCALE = 2.0f;
 	player_->SetScale({ .x = PLAYER_SCALE,.y = PLAYER_SCALE,.z = PLAYER_SCALE });
 	player_->SetRotate({ .x = 0.0f,.y = std::numbers::pi_v<float_t> / 2,.z = 0.0f });
@@ -155,7 +155,7 @@ void MainScene::Initialize() {
 	//プレイヤー2
 	player2_ = std::make_unique<Player>();
 	player2_->SetJudgementLine(judgementLine_.get());
-	player2_->Initialize(playerModelhandle, playerAnimationHandleVector);
+	player2_->Initialize(playerModelhandle, playerAnimationHandleVector,"Woman");
 	player2_->SetScale({ .x = PLAYER_SCALE,.y = PLAYER_SCALE,.z = PLAYER_SCALE });
 	player2_->SetRotate({ .x = 0.0f,.y = std::numbers::pi_v<float_t> / 2,.z = 0.0f });
 

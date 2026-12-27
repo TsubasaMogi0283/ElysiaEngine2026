@@ -32,7 +32,7 @@ void Elysia::SepiaScale::Initialize() {
 	rtvManager_->GenerateRenderTargetView(rtvResource_, rtvHandle_);
 
 	//SRV
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("SepiaScale");
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 
 }

@@ -33,7 +33,7 @@ void Elysia::RadialBlur::Initialize(){
 
 	//SRV
 	//ハンドル
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("RadialBlur");
 	//生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 }

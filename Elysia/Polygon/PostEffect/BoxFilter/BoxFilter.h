@@ -11,7 +11,6 @@
 #include "Vector3.h"
 #include "VertexData.h"
 #include "BasePostEffect.h"
-
  /// <summary>
  /// ボックスフィルタの種類
  /// </summary>

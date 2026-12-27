@@ -28,7 +28,8 @@ public:
 	/// </summary>
 	/// <param name="skeleton"></param>
 	/// <param name="modelData"></param>
-	void Create(const Skeleton& skeleton, const ModelData& modelData);
+	/// <param name="name">名前</param>
+	void Create(const Skeleton& skeleton, const ModelData& modelData,const std::string& name);
 
 	/// <summary>
 	/// 更新

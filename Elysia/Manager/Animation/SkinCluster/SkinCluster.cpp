@@ -6,7 +6,7 @@
 #include "ModelManager.h"
 #include <cassert>
 
-void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelData){
+void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelData,const std::string& name){
     skeleton = newSkeleton;
 
     //DirectXクラスを取得
@@ -23,7 +23,7 @@ void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelDat
     mappedPalette = { wellForGPU,skeleton.joints.size() };
 
     //SRV
-    srvIndex = srvManager->Allocate();
+    srvIndex = srvManager->Allocate(name);
     paletteSrvHandle.first = srvManager->GetCPUDescriptorHandle(srvIndex);
     paletteSrvHandle.second = srvManager->GetGPUDescriptorHandle(srvIndex);
     paletteResource->Unmap(0u, nullptr);

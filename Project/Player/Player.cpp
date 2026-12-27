@@ -8,7 +8,7 @@ Player::Player() {
 	animationManager_ = Elysia::AnimationManager::GetInstance();
 }
 
-void Player::Initialize(const uint32_t& modelHandle, const std::vector<uint32_t>& animationHandle) {
+void Player::Initialize(const uint32_t& modelHandle, const std::vector<uint32_t>& animationHandle,const std::string& name) {
 
 	//初期状態は走る
 	currentState_ = AnimationState::Run;
@@ -19,7 +19,7 @@ void Player::Initialize(const uint32_t& modelHandle, const std::vector<uint32_t>
 
 	//モデルの生成
 	//待機アニメーションで初期化
-	animationModel_ = Elysia::AnimationModel::Create(modelHandle, currentAnimationHandle_);
+	animationModel_ = Elysia::AnimationModel::Create(modelHandle, currentAnimationHandle_, name);
 
 	//ワールドトランスフォームの初期化
 	worldTransform_.Initialize();

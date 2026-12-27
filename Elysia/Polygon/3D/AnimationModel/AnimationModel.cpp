@@ -34,7 +34,7 @@ Elysia::AnimationModel::AnimationModel() {
 	animationManager_ = Elysia::AnimationManager::GetInstance();
 }
 
-std::unique_ptr<Elysia::AnimationModel> Elysia::AnimationModel::Create(const uint32_t& modelHandle, const uint32_t& animationHandle) {
+std::unique_ptr<Elysia::AnimationModel> Elysia::AnimationModel::Create(const uint32_t& modelHandle, const uint32_t& animationHandle,const std::string& name) {
 	
 	std::unique_ptr<Elysia::AnimationModel> model = std::make_unique<AnimationModel>();
 
@@ -83,8 +83,7 @@ std::unique_ptr<Elysia::AnimationModel> Elysia::AnimationModel::Create(const uin
 
 	//スケルトンの作成
 	model->humanSkeleton_.Create(Elysia::ModelManager::GetInstance()->GetModelData(model->modelHandle_).rootNode);
-	model->skinCluster_.Create(model->humanSkeleton_, Elysia::ModelManager::GetInstance()->GetModelData(model->modelHandle_));
-
+	model->skinCluster_.Create(model->humanSkeleton_, Elysia::ModelManager::GetInstance()->GetModelData(model->modelHandle_), name);
 
 	return model;
 }

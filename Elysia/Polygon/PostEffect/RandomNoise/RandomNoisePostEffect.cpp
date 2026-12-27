@@ -26,9 +26,9 @@ Elysia::RandomNoisePostEffect::RandomNoisePostEffect(){
 void Elysia::RandomNoisePostEffect::Initialize() {
 
 	//RTV
-	const Vector4 RENDER_TARGET_CLEAR_VALUE = {.x = 0.0f,.y = 0.0f,.z = 0.0f,.w = 1.0f };
+	color_= {.x = 0.0f,.y = 0.0f,.z = 0.0f,.w = 1.0f };
 	//リソース
-	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, RENDER_TARGET_CLEAR_VALUE);
+	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, color_);
 	//ハンドルの取得
 	rtvHandle_ = rtvManager_->Allocate("RandomNoisePostEffect");
 	//生成
@@ -36,7 +36,7 @@ void Elysia::RandomNoisePostEffect::Initialize() {
 
 	//SRV
 	//ハンドル
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("RandomNoisePostEffect");
 	//生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 	
@@ -50,7 +50,7 @@ void Elysia::RandomNoisePostEffect::PreDraw() {
 	randomNoise_.Update();
 
 	//RTVの設定
-	const float_t RENDER_TARGET_CLEAR_VALUE[] = { 0.0f,0.0f,0.0f,1.0f };
+	const float_t RENDER_TARGET_CLEAR_VALUE[] = { color_.x, color_.y, color_.z, color_.w };
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
 		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 	//クリア

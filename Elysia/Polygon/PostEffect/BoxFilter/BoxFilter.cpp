@@ -21,13 +21,14 @@ Elysia::BoxFilter::BoxFilter(){
 	dsvManager_ = Elysia::DsvManager::GetInstance();
 }
 
+
 void Elysia::BoxFilter::Initialize(){
 
 	//リソース
 	boxFilterTypeResource_ = directXSetup_->CreateBufferResource(sizeof(BoxFilterType));
 	//型の設定
 	boxFilterType_ = BoxFilter3x3;
-	
+
 	//RTV
 	//リソースを生成
 	rtvResource_ = rtvManager_->CreateRenderTextureResource(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, color_);
@@ -38,7 +39,7 @@ void Elysia::BoxFilter::Initialize(){
 
 	//SRV
 	//ハンドルの取得
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("BoxFilter");
 	//生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 }

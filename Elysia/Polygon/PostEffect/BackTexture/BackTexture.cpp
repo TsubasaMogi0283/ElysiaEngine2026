@@ -33,7 +33,7 @@ void Elysia::BackTexture::Initialize(){
 
 	//SRV
 	//ハンドルの取得
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("BackText");
 	//SRV作成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 }

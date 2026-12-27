@@ -44,7 +44,7 @@ void Elysia::GaussianFilter::Initialize(){
 
 	//SRV
 	//ハンドル
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("GaussianFilter");
 	//生成
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 }
