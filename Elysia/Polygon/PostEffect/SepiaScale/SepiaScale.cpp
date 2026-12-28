@@ -6,6 +6,7 @@
 #include "PipelineManager.h"
 #include "SrvManager.h"
 #include "RtvManager.h"
+#include <DsvManager.h>
 
 Elysia::SepiaScale::SepiaScale(){
 	//DirectXクラスの取得
@@ -16,6 +17,8 @@ Elysia::SepiaScale::SepiaScale(){
 	rtvManager_ = Elysia::RtvManager::GetInstance();
 	//SRV管理クラスの取得
 	srvManager_ = Elysia::SrvManager::GetInstance();
+	//DSV管理クラス取得
+	dsvManager_ = Elysia::DsvManager::GetInstance();
 }
 
 void Elysia::SepiaScale::Initialize() {
@@ -29,7 +32,7 @@ void Elysia::SepiaScale::Initialize() {
 	rtvManager_->GenerateRenderTargetView(rtvResource_, rtvHandle_);
 
 	//SRV
-	srvHandle_ = srvManager_->Allocate();
+	srvHandle_ = srvManager_->Allocate("SepiaScale");
 	srvManager_->CreateSRVForRenderTexture(rtvResource_.Get(), srvHandle_);
 
 }
@@ -39,13 +42,13 @@ void Elysia::SepiaScale::PreDraw() {
 	const float_t RENDER_TARGET_CLEAR_VALUE[] = { color_.x, color_.y, color_.z, color_.w };
 	//RT
 	directXSetup_->GetCommandList()->OMSetRenderTargets(
-		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &directXSetup_->GetDsvHandle());
+		1u, &rtvManager_->GetRtvHandle(rtvHandle_), false, &dsvManager_->GetHandle());
 	//クリア
 	directXSetup_->GetCommandList()->ClearRenderTargetView(
 		rtvManager_->GetRtvHandle(rtvHandle_), RENDER_TARGET_CLEAR_VALUE, 0u, nullptr);
 	//DSV
 	directXSetup_->GetCommandList()->ClearDepthStencilView(
-		directXSetup_->GetDsvHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
+		dsvManager_->GetHandle(), D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0u, 0u, nullptr);
 
 	//ビューポート
 	directXSetup_->GenerateViewport(WindowsSetup::GetInstance()->GetClientSize().x, WindowsSetup::GetInstance()->GetClientSize().y);

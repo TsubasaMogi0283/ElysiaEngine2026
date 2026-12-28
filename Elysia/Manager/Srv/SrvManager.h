@@ -6,7 +6,10 @@
  * @author 茂木翼
  */
 
+#include <vector>
+#include <array>
 #include "DirectXSetup.h"
+
 
 /// <summary>
 /// ElysiaEngine
@@ -55,10 +58,11 @@ namespace Elysia {
 		void Initialize();
 
 		/// <summary>
-		/// 加算していく
+		/// 格納している番号
 		/// </summary>
+		/// <param name="name"></param>
 		/// <returns></returns>
-		uint32_t Allocate();
+		uint32_t Allocate(const std::string& name);
 
 		/// <summary>
 		/// 描画前処理
@@ -94,8 +98,9 @@ namespace Elysia {
 		/// <summary>
 		/// DepthTexture用のSRVを作成
 		/// </summary>
+		/// <param name="resource">リソース</param>
 		/// <param name="handle">ハンドル</param>
-		void CreateSRVForDepthTexture(const uint32_t& handle);
+		void CreateSRVForDepthTexture(ComPtr<ID3D12Resource> resource, const uint32_t& handle);
 
 		/// <summary>
 		/// Palette用のSRVを生成
@@ -114,6 +119,11 @@ namespace Elysia {
 		/// <param name="srvIndex"></param>
 		void SetGraphicsRootDescriptorTable(const UINT& rootParameterIndex, const uint32_t& srvIndex);
 
+		/// <summary>
+		/// ImGui用
+		/// </summary>
+		/// <param name="index"></param>
+		void Free(const uint32_t& index);
 
 	public:
 		/// <summary>
@@ -147,9 +157,20 @@ namespace Elysia {
 			return  descriptorHeap_;
 		}
 
+		/// <summary>
+		/// 情報
+		/// </summary>
+		struct Information {
+			//名前
+			std::string name = "";
+			//インデックス
+			int32_t index = -1;
+
+		};
+
 	private:
 		//最大SRV数
-		const uint32_t MAX_SRV_COUNT_ = 4048u;
+		static const int32_t MAX_SRV_COUNT_ = 512;
 
 		//SRV用のデスクリプタサイズ
 		uint32_t descriptorSize_ = 0;
@@ -162,9 +183,12 @@ namespace Elysia {
 		D3D12_GPU_DESCRIPTOR_HANDLE handleGPU_ = {};
 
 		//次に使用するSRVインデックス
-		uint32_t useIndex_ = 1u;
+		int32_t useIndex_ = 1u;
+		std::array<Information, MAX_SRV_COUNT_>informationArray_ = {};
 
 
+		// privateに追加
+		std::vector<uint32_t> freeIndices_;
 
 	};
 

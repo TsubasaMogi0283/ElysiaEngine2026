@@ -30,7 +30,7 @@ Elysia::Particle3D::Particle3D() {
 
 }
 
-std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const ParticleMoveType& moveType) {
+std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const ParticleMoveType& moveType, const std::string& name) {
 	//生成
 	std::unique_ptr<Elysia::Particle3D> particle3D = std::make_unique<Elysia::Particle3D>();
 
@@ -60,7 +60,7 @@ std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const ParticleMov
 	//インスタンシング
 	particle3D->instancingResource_ = particle3D->directXSetup_->CreateBufferResource(sizeof(ParticleForGPU) * particle3D->MAX_INSTANCE_NUMBER_);
 	//インデックス
-	particle3D->instancingIndex_ = particle3D->srvManager_->Allocate();
+	particle3D->instancingIndex_ = particle3D->srvManager_->Allocate(name);
 	//SRVの作成
 	particle3D->srvManager_->CreateSRVForStructuredBuffer(particle3D->instancingIndex_, particle3D->instancingResource_.Get(), particle3D->MAX_INSTANCE_NUMBER_, sizeof(ParticleForGPU));
 	//カメラ
@@ -73,7 +73,7 @@ std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const ParticleMov
 
 }
 
-std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const uint32_t& modelHandle, const ParticleMoveType& moveType) {
+std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const uint32_t& modelHandle, const ParticleMoveType& moveType, const std::string& name) {
 	//生成
 	std::unique_ptr<Elysia::Particle3D> particle3D = std::make_unique<Elysia::Particle3D>();
 
@@ -96,13 +96,13 @@ std::unique_ptr<Elysia::Particle3D> Elysia::Particle3D::Create(const uint32_t& m
 
 	//頂点バッファにデータを書き込む
 	VertexData* vertexData = nullptr;
-	particle3D->vertexResource_->Map(0u, nullptr, reinterpret_cast<void**>(&vertexData));//
+	particle3D->vertexResource_->Map(0u, nullptr, reinterpret_cast<void**>(&vertexData));
 	std::memcpy(vertexData, particle3D->vertices_.data(), sizeof(VertexData) * particle3D->vertices_.size());
 	particle3D->vertexResource_->Unmap(0u, nullptr);
 
 	//インスタンシング
 	particle3D->instancingResource_ = particle3D->directXSetup_->CreateBufferResource(sizeof(ParticleForGPU) * particle3D->MAX_INSTANCE_NUMBER_);
-	particle3D->instancingIndex_ = particle3D->srvManager_->Allocate();
+	particle3D->instancingIndex_ = particle3D->srvManager_->Allocate(name);
 	//SRVを作る
 	particle3D->srvManager_->CreateSRVForStructuredBuffer(particle3D->instancingIndex_, particle3D->instancingResource_.Get(), particle3D->MAX_INSTANCE_NUMBER_, sizeof(ParticleForGPU));
 	

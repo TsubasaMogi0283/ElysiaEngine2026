@@ -41,7 +41,8 @@ public:
 	/// </summary>
 	/// <param name="modelHandle"></param>
 	/// <param name="animationHandle"></param>
-	void Initialize(const uint32_t& modelHandle,const std::vector<uint32_t>& animationHandle);
+	/// <param name="name">名前</param>
+	void Initialize(const uint32_t& modelHandle,const std::vector<uint32_t>& animationHandle,const std::string& name);
 
 	/// <summary>
 	/// 更新

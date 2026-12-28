@@ -17,6 +17,11 @@
 namespace Elysia {
 
 	/// <summary>
+	/// ウィンドウクラス
+	/// </summary>
+	class WindowsSetup;
+
+	/// <summary>
 	/// パイプライン管理クラス
 	/// </summary>
 	class PipelineManager final {
@@ -25,7 +30,7 @@ namespace Elysia {
 		/// <summary>
 		/// コンストラクタ
 		/// </summary>
-		PipelineManager()=default;
+		PipelineManager();
 
 		/// <summary>
 		/// デストラクタ
@@ -207,12 +212,7 @@ namespace Elysia {
 			selectModelBlendMode_ = blendMode;
 		}
 
-
-
-
 #pragma endregion
-
-
 
 	private:
 		/// <summary>
@@ -330,6 +330,25 @@ namespace Elysia {
 		/// SkyBoxのPSOの生成
 		/// </summary>
 		static void GenerateSkyBoxPSO();
+
+		/// <summary>
+		/// CompilerShader関数
+		/// </summary>
+		/// <param name="filePath">CompilerするShaderファイルへのパス</param>
+		/// <param name="profile">Compilerに使用するProfile</param>
+		/// <returns>ブロブ</returns>
+		IDxcBlob* CompileShader(const std::wstring& filePath, const wchar_t* profile);
+
+
+
+	private:
+		//ウィンドウクラス
+		WindowsSetup* windowsSetup_ = nullptr;
+		
+		//DXC
+		ComPtr<IDxcUtils> dxcUtils_ = nullptr;
+		ComPtr<IDxcCompiler3> dxcCompiler_ = nullptr;
+		ComPtr<IDxcIncludeHandler> includeHandler_ = nullptr;
 
 	private:
 

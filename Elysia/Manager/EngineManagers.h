@@ -12,6 +12,7 @@
 #include <DirectXSetup.h>
 #include <SrvManager.h>
 #include <RtvManager.h>
+#include <DsvManager.h>
 #include <ImGuiManager.h>
 #include <PipelineManager.h>
 #include <Input.h>
@@ -32,6 +33,8 @@ struct EngineManagers {
 	Elysia::SrvManager* srvManager_ = nullptr;
 	//RTV管理クラス
 	Elysia::RtvManager* rtvManager_ = nullptr;
+	//DSV管理クラス
+	Elysia::DsvManager* dsvManager_ = nullptr;
 	//ImGui管理クラス
 	std::unique_ptr<Elysia::ImGuiManager> imGuiManager_ = nullptr;
 	//パイプライン管理クラス

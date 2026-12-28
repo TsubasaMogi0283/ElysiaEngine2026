@@ -23,6 +23,8 @@ Elysia::Framework::Framework() {
 	engineManagers_.srvManager_ = Elysia::SrvManager::GetInstance();
 	//RTV
 	engineManagers_.rtvManager_ = Elysia::RtvManager::GetInstance();
+	//DSV
+	engineManagers_.dsvManager_ = Elysia::DsvManager::GetInstance();
 	//ImGui管理クラス
 	engineManagers_.imGuiManager_ = std::make_unique<Elysia::ImGuiManager>();
 	//パイプライン
@@ -63,6 +65,8 @@ void Elysia::Framework::Initialize() {
 	engineManagers_.srvManager_->Initialize();
 	//RTVの初期化
 	engineManagers_.rtvManager_->Initialize();
+	//DSVの初期化
+	engineManagers_.dsvManager_->Initialize();
 	///DirectX第2の初期化
 	engineManagers_.directXSetup_->SecondInitialize();
 

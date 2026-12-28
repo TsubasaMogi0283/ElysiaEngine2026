@@ -44,10 +44,16 @@ struct D3DResourceLeakChecker {
 /// ElysiaEngine
 /// </summary>
 namespace Elysia{
+	
 	/// <summary>
 	/// ウィンドウズの設定クラス
 	/// </summary>
 	class WindowsSetup;
+
+	/// <summary>
+	/// DSV管理クラス
+	/// </summary>
+	class DsvManager;
 
 	/// <summary>
 	/// DirectXの機能をまとめたクラス
@@ -84,28 +90,8 @@ namespace Elysia{
 		/// <returns></returns>
 		DirectXSetup& operator=(const DirectXSetup& directXSetup) = delete;
 
-
-		/// <summary>
-		/// DescriptorHeapの作成関数
-		/// </summary>
-		/// <param name="heapType"></param>
-		/// <param name="numDescriptors"></param>
-		/// <param name="shaderVisible"></param>
-		/// <returns></returns>
-		static ComPtr<ID3D12DescriptorHeap> GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE heapType,UINT numDescriptors, bool shaderVisible);
-
-
-
 	private:
-		/// <summary>
-		/// DepthのResourceを生成する
-		/// </summary>
-		/// <param name="width"></param>
-		/// <param name="height"></param>
-		/// <returns></returns>
-		static ComPtr<ID3D12Resource> GenerateDepthStencilTextureResource(const uint32_t& width, const uint32_t& height);
-
-
+		
 		/// <summary>
 		/// DXGIFactoryの生成
 		/// </summary>
@@ -137,11 +123,6 @@ namespace Elysia{
 		void GenerateSwapChain();
 
 		/// <summary>
-		/// ディスクリプタヒープの生成
-		/// </summary>
-		void SetDepthStencilView();
-
-		/// <summary>
 		/// スワップチェーンを引っ張ってくる
 		/// </summary>
 		void PullResourcesFromSwapChain();
@@ -150,7 +131,6 @@ namespace Elysia{
 		/// フェンスの生成
 		/// </summary>
 		void GenerateFence();
-
 
 	public:
 		/// <summary>
@@ -177,15 +157,6 @@ namespace Elysia{
 		/// <param name="afterState"></param>
 		void SetResourceBarrier(const ComPtr<ID3D12Resource>& resource, const D3D12_RESOURCE_STATES& beforeState, const D3D12_RESOURCE_STATES& afterState);
 
-		/// <summary>
-		/// リソースバリアの設定(スワップチェイン用)
-		/// </summary>
-		/// <param name="beforeState"></param>
-		/// <param name="afterState"></param>
-		void SetResourceBarrierForSwapChain(const D3D12_RESOURCE_STATES& beforeState, const D3D12_RESOURCE_STATES& afterState);
-
-
-
 	private:
 		/// <summary>
 		/// FPS固定初期化
@@ -196,7 +167,6 @@ namespace Elysia{
 		/// FPS固定更新
 		/// </summary>
 		void UpdateFPS();
-
 
 	public:
 		/// <summary>
@@ -217,12 +187,13 @@ namespace Elysia{
 		ComPtr<ID3D12Resource> CreateBufferResource(const size_t& sizeInBytes);
 
 		/// <summary>
-		/// CompilerShader関数
+		/// DescriptorHeapの作成関数
 		/// </summary>
-		/// <param name="filePath">CompilerするShaderファイルへのパス</param>
-		/// <param name="profile">Compilerに使用するProfile</param>
+		/// <param name="heapType"></param>
+		/// <param name="numDescriptors"></param>
+		/// <param name="shaderVisible"></param>
 		/// <returns></returns>
-		IDxcBlob* CompileShader(const std::wstring& filePath, const wchar_t* profile);
+		static ComPtr<ID3D12DescriptorHeap> GenerateDescriptorHeap(D3D12_DESCRIPTOR_HEAP_TYPE heapType, UINT numDescriptors, bool shaderVisible);
 
 		/// <summary>
 		/// 描画開始
@@ -230,7 +201,7 @@ namespace Elysia{
 		void StartDraw();
 
 		/// <summary>
-		/// 描画衆力
+		/// 描画終了
 		/// </summary>
 		void EndDraw();
 
@@ -242,7 +213,6 @@ namespace Elysia{
 			CloseHandle(fenceEvent_);
 		};
 
-
 		/// <summary>
 		/// スワップチェインで使う変数をまとめた
 		/// </summary>
@@ -252,14 +222,12 @@ namespace Elysia{
 			DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
 		};
 
-
 	public:
-
 
 		/// <summary>
 		/// デバイスの取得
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>デバイス</returns>
 		inline ComPtr<ID3D12Device> GetDevice() const {
 			return device_;
 		}
@@ -267,19 +235,18 @@ namespace Elysia{
 		/// <summary>
 		/// コマンドリストの取得
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>コマンドリスト</returns>
 		inline ComPtr<ID3D12GraphicsCommandList> GetCommandList() const {
 			return DirectXSetup::GetInstance()->commandList_;
 		}
 
 		/// <summary>
-		/// DSVディスクリプタヒープの取得
+		/// コマンドキューの取得
 		/// </summary>
-		/// <returns></returns>
-		inline ComPtr<ID3D12DescriptorHeap> GetDsvDescriptorHeap() const {
-			return  dsvDescriptorHeap_;
+		/// <returns>コマンドキュー</returns>
+		inline ComPtr<ID3D12CommandQueue>GetCommandQueue()const {
+			return commandQueue_;
 		}
-
 
 		/// <summary>
 		/// スワップチェーンの取得
@@ -287,23 +254,6 @@ namespace Elysia{
 		/// <returns></returns>
 		inline SwapChain GetSwapChain() const {
 			return swapChain_;
-		}
-
-		/// <summary>
-		/// DSVハンドルの取得
-		/// </summary>
-		/// <returns></returns>
-		inline D3D12_CPU_DESCRIPTOR_HANDLE& GetDsvHandle() {
-			return dsvHandle_;
-		}
-
-
-		/// <summary>
-		/// Depthリソースの取得
-		/// </summary>
-		/// <returns></returns>
-		inline ComPtr<ID3D12Resource> GetDepthStencilResource() const {
-			return depthStencilResource_;
 		}
 
 	private:
@@ -325,13 +275,7 @@ namespace Elysia{
 		//コマンドアロケータ
 		ComPtr<ID3D12CommandAllocator> commandAllocator_ = nullptr;
 
-		//DSV
-		ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_ = nullptr;
-		//リソース
-		ComPtr<ID3D12Resource> depthStencilResource_ = nullptr;
-		//ハンドル
-		D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_ = {};
-
+		
 		//スワップチェイン
 		SwapChain swapChain_ = {};
 		UINT backBufferIndex_ = {};
@@ -353,11 +297,6 @@ namespace Elysia{
 
 		//デバッグコントローラー
 		ComPtr<ID3D12Debug1> debugController_ = nullptr;
-
-		//DXC
-		ComPtr<IDxcUtils> dxcUtils_ = nullptr;
-		ComPtr<IDxcCompiler3> dxcCompiler_ = nullptr;
-		ComPtr<IDxcIncludeHandler> includeHandler_ = nullptr;
 
 		//FPS
 		//記録時間(FPS固定用)

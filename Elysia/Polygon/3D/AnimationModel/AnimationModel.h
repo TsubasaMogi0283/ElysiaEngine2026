@@ -107,8 +107,9 @@ namespace Elysia {
 		/// </summary>
 		/// <param name="modelHandle">モデルハンドル</param>
 		/// <param name="animationHandle">アニメーションハンドル</param>
+		/// <param name="name">名前</param>
 		/// <returns></returns>
-		static std::unique_ptr<AnimationModel> Create(const uint32_t& modelHandle, const uint32_t& animationHandle);
+		static std::unique_ptr<AnimationModel> Create(const uint32_t& modelHandle, const uint32_t& animationHandle,const std::string& name);
 
 		/// <summary>
 		/// 更新

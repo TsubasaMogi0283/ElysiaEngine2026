@@ -6,11 +6,85 @@
 #include "BlendMode.h"
 #include "Convert.h"
 
-
+Elysia::PipelineManager::PipelineManager() {
+	//インスタンスの取得
+	//ウィンドウクラス
+	windowsSetup_ = Elysia::WindowsSetup::GetInstance();
+}
 
 Elysia::PipelineManager* Elysia::PipelineManager::GetInstance() {
 	static PipelineManager instance;
 	return &instance;
+}
+
+
+IDxcBlob* Elysia::PipelineManager::CompileShader(const std::wstring& filePath, const wchar_t* profile) {
+	//DXCの初期化
+	//dxcCompilerを初期化
+	HRESULT hr = DxcCreateInstance(CLSID_DxcUtils, IID_PPV_ARGS(&dxcUtils_));
+	assert(SUCCEEDED(hr));
+
+	hr = DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&dxcCompiler_));
+	assert(SUCCEEDED(hr));
+
+	//現時点でincludeはしないが、includeに対応
+	hr = dxcUtils_->CreateDefaultIncludeHandler(&includeHandler_);
+	assert(SUCCEEDED(hr));
+
+	//1.HLSLファイルを読む
+	windowsSetup_->OutPutStringA(Convert::Text::ToString(std::format(L"Begin CompileShader,path:{},profile:{}\n", filePath, profile)));
+	//HLSLファイルを読む
+	IDxcBlobEncoding* shaderSource = nullptr;
+	hr = dxcUtils_->LoadFile(filePath.c_str(), nullptr, &shaderSource);
+	//読めなかったら止める
+	assert(SUCCEEDED(hr));
+	//読み込んだファイルの内容を設定する
+	DxcBuffer shaderSourceBuffer = {};
+	shaderSourceBuffer.Ptr = shaderSource->GetBufferPointer();
+	shaderSourceBuffer.Size = shaderSource->GetBufferSize();
+	shaderSourceBuffer.Encoding = DXC_CP_UTF8;
+
+	//2.Compileする
+	LPCWSTR arguments[] = {
+		filePath.c_str(),
+		L"-E",L"main",
+		L"-T",profile,
+		L"-Zi",L"-Qembed_debug",
+		L"-Od",
+		L"-Zpr",
+	};
+
+
+	//実際にShaderをコンパイルする
+	IDxcResult* shaderResult = nullptr;
+	hr = dxcCompiler_->Compile(&shaderSourceBuffer, arguments, _countof(arguments), includeHandler_.Get(), IID_PPV_ARGS(&shaderResult));
+	//コンパイルエラーではなくdxcが起動出来ないなど致命的な状況
+	assert(SUCCEEDED(hr));
+
+
+	//3.警告・エラーが出ていないかを確認する
+	//警告・エラーが出てたらログに出して止める
+	IDxcBlobUtf8* shaderError = nullptr;
+	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), nullptr);
+	if (shaderError != nullptr && shaderError->GetStringLength() != 0) {
+		windowsSetup_->OutPutStringA(shaderError->GetStringPointer());
+		assert(false);
+	}
+
+
+	//4.Compile結果を受け取って返す
+	//BLOB・・・BinaryLargeObject
+	IDxcBlob* shaderBlob = nullptr;
+	hr = shaderResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBlob), nullptr);
+	assert(SUCCEEDED(hr));
+	//成功したログを出す
+	windowsSetup_->OutPutStringA(Convert::Text::ToString(std::format(L"Compile Succeeded,path:{},profile:{}\n", filePath, profile)));
+	//もう使わないリソースを解放
+	shaderSource->Release();
+	shaderResult->Release();
+	//実行用のバイナリを返却
+	return shaderBlob;
+
 }
 
 void Elysia::PipelineManager::GeneratePSO(PSOInformation& psoInformation,const D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc,const D3D12_BLEND_DESC& blendDesc,const D3D12_RASTERIZER_DESC& rasterizerDesc){
@@ -230,12 +304,12 @@ void Elysia::PipelineManager::GeneratedLinePSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->linePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Line3D/Line3D.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->linePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Line3D/Line3D.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->linePSO_.vertexShaderBlob_ != nullptr);
 
 
 	//PS
-	PipelineManager::GetInstance()->linePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Line3D/Line3D.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->linePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Line3D/Line3D.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->linePSO_.pixelShaderBlob_ != nullptr);
 
 	//PSO生成
@@ -472,9 +546,9 @@ void Elysia::PipelineManager::GenerateSpritePSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->spritePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Object2D/Object2d.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->spritePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Object2D/Object2d.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->spritePSO_.vertexShaderBlob_ != nullptr);
-	PipelineManager::GetInstance()->spritePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Object2D/Object2d.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->spritePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Object2D/Object2d.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->spritePSO_.pixelShaderBlob_ != nullptr);
 
 	//PSO生成
@@ -780,10 +854,10 @@ void Elysia::PipelineManager::GenerateModelPSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->modelPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Object3D/Object3d.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->modelPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Object3D/Object3d.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->modelPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->modelPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Object3D/Object3d.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->modelPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Object3D/Object3d.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->modelPSO_.pixelShaderBlob_ != nullptr);
 
 	//PSOの生成
@@ -1082,10 +1156,10 @@ void Elysia::PipelineManager::GenerateAnimationModelPSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->animationModelPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/AnimationObject3D/AnimationObject3D.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->animationModelPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/AnimationObject3D/AnimationObject3D.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->animationModelPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->animationModelPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/AnimationObject3D/AnimationObject3D.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->animationModelPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/AnimationObject3D/AnimationObject3D.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->animationModelPSO_.pixelShaderBlob_ != nullptr);
 
 	//PSO生成
@@ -1325,9 +1399,9 @@ void Elysia::PipelineManager::GenerateParticle3DPSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->particle3DPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Particle3D/Particle3d.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->particle3DPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Particle3D/Particle3d.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->particle3DPSO_.vertexShaderBlob_ != nullptr);
-	PipelineManager::GetInstance()->particle3DPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Particle3D/Particle3d.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->particle3DPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Particle3D/Particle3d.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->particle3DPSO_.pixelShaderBlob_ != nullptr);
 
 	//PSO生成
@@ -1490,10 +1564,10 @@ void Elysia::PipelineManager::GenerateFullScreenPSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->fullScreenPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/FullScreen/FullScreen.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->fullScreenPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/FullScreen/FullScreen.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->fullScreenPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->fullScreenPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/FullScreen/FullScreen.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->fullScreenPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/FullScreen/FullScreen.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->fullScreenPSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -1595,10 +1669,10 @@ void Elysia::PipelineManager::GenerateGrayScalePSO(){
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->grayScalePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/GrayScale/GrayScale.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->grayScalePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/GrayScale/GrayScale.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->grayScalePSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->grayScalePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/GrayScale/GrayScale.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->grayScalePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/GrayScale/GrayScale.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->grayScalePSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -1736,10 +1810,10 @@ void Elysia::PipelineManager::GenerateSepiaScalePSO(){
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->sepiaScalePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/SepiaScale/SepiaScale.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->sepiaScalePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/SepiaScale/SepiaScale.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->sepiaScalePSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->sepiaScalePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/SepiaScale/SepiaScale.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->sepiaScalePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/SepiaScale/SepiaScale.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->sepiaScalePSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -1885,10 +1959,10 @@ void Elysia::PipelineManager::GenerateVignettePSO(){
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->vignettePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Vignette/Vignette.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->vignettePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Vignette/Vignette.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->vignettePSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->vignettePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Vignette/Vignette.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->vignettePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Vignette/Vignette.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->vignettePSO_.pixelShaderBlob_ != nullptr);
 
 	//生成
@@ -1998,10 +2072,10 @@ void Elysia::PipelineManager::GenerateBoxFilterPSO(){
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->boxFilterPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/BoxFilter/BoxFilter.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->boxFilterPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/BoxFilter/BoxFilter.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->boxFilterPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->boxFilterPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/BoxFilter/BoxFilter.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->boxFilterPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/BoxFilter/BoxFilter.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->boxFilterPSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2148,10 +2222,10 @@ void Elysia::PipelineManager::GenerateGaussianFilterPSO(){
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->gaussianFilterPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/GaussianFilter/GaussianFilter.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->gaussianFilterPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/GaussianFilter/GaussianFilter.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->gaussianFilterPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->gaussianFilterPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/GaussianFilter/GaussianFilter.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->gaussianFilterPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/GaussianFilter/GaussianFilter.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->gaussianFilterPSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2291,10 +2365,10 @@ void Elysia::PipelineManager::GenerateLuminanceBasedOutlinePSO() {
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/LuminanceBasedOutline/LuminanceBasedOutline.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/LuminanceBasedOutline/LuminanceBasedOutline.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/LuminanceBasedOutline/LuminanceBasedOutline.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/LuminanceBasedOutline/LuminanceBasedOutline.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->luminanceBasedOutlinePSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2469,10 +2543,10 @@ void Elysia::PipelineManager::GenerateDepthBasedOutlinePSO() {
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->depthBasedOutlinePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/DepthBasedOutline/DepthBasedOutline.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->depthBasedOutlinePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/DepthBasedOutline/DepthBasedOutline.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->depthBasedOutlinePSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->depthBasedOutlinePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/DepthBasedOutline/DepthBasedOutline.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->depthBasedOutlinePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/DepthBasedOutline/DepthBasedOutline.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->depthBasedOutlinePSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2608,9 +2682,9 @@ void Elysia::PipelineManager::GenerateRadialBlurPSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->radialBlurPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/RadialBlur/RadialBlur.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->radialBlurPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/RadialBlur/RadialBlur.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->radialBlurPSO_.vertexShaderBlob_ != nullptr);
-	PipelineManager::GetInstance()->radialBlurPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/RadialBlur/RadialBlur.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->radialBlurPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/RadialBlur/RadialBlur.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->radialBlurPSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2766,9 +2840,9 @@ void Elysia::PipelineManager::GenerateDissolvePSO() {
 	rasterizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->dissolvePSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Dissolve/Dissolve.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->dissolvePSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Dissolve/Dissolve.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->dissolvePSO_.vertexShaderBlob_ != nullptr);
-	PipelineManager::GetInstance()->dissolvePSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/Dissolve/Dissolve.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->dissolvePSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/Dissolve/Dissolve.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->dissolvePSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -2913,10 +2987,10 @@ void Elysia::PipelineManager::GenerateRandomEffectPSO() {
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->randomEffectPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/RandomEffect/RandomEffect.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->randomEffectPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/RandomEffect/RandomEffect.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->randomEffectPSO_.vertexShaderBlob_ != nullptr);
 
-	PipelineManager::GetInstance()->randomEffectPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/RandomEffect/RandomEffect.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->randomEffectPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/RandomEffect/RandomEffect.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->randomEffectPSO_.pixelShaderBlob_ != nullptr);
 
 
@@ -3160,9 +3234,9 @@ void Elysia::PipelineManager::GenerateSkyBoxPSO() {
 
 
 	//ShaderをCompileする
-	PipelineManager::GetInstance()->skyBoxPSO_.vertexShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/SkyBox/SkyBox.VS.hlsl", L"vs_6_0");
+	PipelineManager::GetInstance()->skyBoxPSO_.vertexShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/SkyBox/SkyBox.VS.hlsl", L"vs_6_0");
 	assert(PipelineManager::GetInstance()->skyBoxPSO_.vertexShaderBlob_ != nullptr);
-	PipelineManager::GetInstance()->skyBoxPSO_.pixelShaderBlob_ = DirectXSetup::GetInstance()->CompileShader(L"Resources/Shader/SkyBox/SkyBox.PS.hlsl", L"ps_6_0");
+	PipelineManager::GetInstance()->skyBoxPSO_.pixelShaderBlob_ = PipelineManager::GetInstance()->CompileShader(L"Resources/Shader/SkyBox/SkyBox.PS.hlsl", L"ps_6_0");
 	assert(PipelineManager::GetInstance()->skyBoxPSO_.pixelShaderBlob_ != nullptr);
 
 

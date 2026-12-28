@@ -6,7 +6,7 @@
 #include "ModelManager.h"
 #include <cassert>
 
-void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelData){
+void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelData,const std::string& name){
     skeleton = newSkeleton;
 
     //DirectXクラスを取得
@@ -21,15 +21,15 @@ void  SkinCluster::Create(const Skeleton& newSkeleton, const ModelData& modelDat
     paletteResource->Map(0u, nullptr, reinterpret_cast<void**>(&wellForGPU));
     //spanを使ってアクセスするようにする
     mappedPalette = { wellForGPU,skeleton.joints.size() };
-    srvIndex = srvManager->Allocate();
+
+    //SRV
+    srvIndex = srvManager->Allocate(name);
     paletteSrvHandle.first = srvManager->GetCPUDescriptorHandle(srvIndex);
     paletteSrvHandle.second = srvManager->GetGPUDescriptorHandle(srvIndex);
     paletteResource->Unmap(0u, nullptr);
 
     //Palette用のSRVの生成
     srvManager->CreateSRVForPalette(static_cast<UINT>(skeleton.joints.size()), sizeof(WellForGPU), paletteResource.Get(), srvIndex);
-
-
 
     //influence用のリソースを生成
     //頂点ごとにinfluence情報

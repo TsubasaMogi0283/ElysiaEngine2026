@@ -95,16 +95,18 @@ namespace Elysia {
 		/// 生成
 		/// </summary>
 		/// <param name="moveType">動きの種類</param>
+		/// <param name="name">名前</param>
 		/// <returns>パーティクル(3D)</returns>
-		static std::unique_ptr<Particle3D> Create(const ParticleMoveType& moveType);
+		static std::unique_ptr<Particle3D> Create(const ParticleMoveType& moveType,const std::string& name);
 
 		/// <summary>
 		/// 生成
 		/// </summary>
 		/// <param name="modelHandle">モデルハンドル</param>
 		/// <param name="moveType">動きの種類</param>
+		/// /// <param name="name">名前</param>
 		/// <returns>パーティクル(3D)</returns>
-		static std::unique_ptr<Particle3D> Create(const uint32_t& modelHandle, const ParticleMoveType& moveType);
+		static std::unique_ptr<Particle3D> Create(const uint32_t& modelHandle, const ParticleMoveType& moveType, const std::string& name);
 
 
 	private:

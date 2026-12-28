@@ -129,8 +129,8 @@ void PlayMainScene::Initialize() {
 
 	//パーティクルの生成
 	for (uint8_t i = 0u;i < PARTICLE_AMOUNT_;i++) {
-		perfectParticleArray_[i]=Elysia::Particle3D::Create(ParticleMoveType::NormalRelease);
-		
+		const std::string perfectParticleName = "PerfectParticle" + std::to_string(i);
+		perfectParticleArray_[i]=Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,perfectParticleName);
 		perfectParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		perfectParticleArray_[i]->TextureOverride(perfectParticleTextureHandle_);
 
@@ -140,7 +140,8 @@ void PlayMainScene::Initialize() {
 			.z = 0.0f });
 		perfectParticleArray_[i]->SetCount(10);
 
-		greatParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease);
+		const std::string greatParticleName = "GreatParticle" + std::to_string(i);
+		greatParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,greatParticleName);
 		greatParticleArray_[i]->TextureOverride(greatPartucleTextureHandle_);
 		greatParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		greatParticleArray_[i]->SetTranslate({
@@ -149,7 +150,8 @@ void PlayMainScene::Initialize() {
 			.z = 0.0f });
 		greatParticleArray_[i]->SetCount(5);
 
-		goodParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease);
+		const std::string goodParticleName = "GoodParticle" + std::to_string(i);
+		goodParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,goodParticleName);
 		goodParticleArray_[i]->TextureOverride(goodPartucleTextureHandle_);
 		goodParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		goodParticleArray_[i]->SetTranslate({
