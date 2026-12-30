@@ -204,6 +204,15 @@ void MainScene::Update() {
 		gameSceneManager_->ChangeScene("Result");
 		return;
 	}
+
+	//中心
+	if (isQuit_) {
+		if (gameSceneManager_->GetTransition()->SetCloseTransition()) {
+			gameSceneManager_->ChangeScene("Select");
+			return;
+		}
+	}
+
 	directionalLight_.Update();
 	camera_.Update();
 }

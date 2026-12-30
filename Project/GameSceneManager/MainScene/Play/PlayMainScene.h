@@ -134,6 +134,30 @@ private:
 	//パーティクルの数
 	static const uint8_t PARTICLE_AMOUNT_ = 2u;
 
+	//ポーズ時のアイコンのスケール
+	//選択時
+	const float_t PAUSE_SELECTED_SCALE_ = 1.2f;
+	//非選択時
+	const float_t PAUSE_UNSELECTED_SCALE_ = 1.0f;
+
+private:
+	/// <summary>
+	/// ポーズのアイコン
+	/// </summary>
+	enum PauseIcon {
+		//ポーズ中
+		Restart,
+		//カウントダウン中
+		Retry,
+		//再開中
+		Quit,
+
+		//サイズ
+		Size
+	};
+
+
+
 private:
 	//一時補間場所からの取得
 	//譜面情報
@@ -185,12 +209,16 @@ private:
 	std::array<std::unique_ptr<Elysia::Particle3D>, PARTICLE_AMOUNT_> perfectParticleArray_ = {};
 	std::array<std::unique_ptr<Elysia::Particle3D>, PARTICLE_AMOUNT_> greatParticleArray_ = {};
 	std::array<std::unique_ptr<Elysia::Particle3D>, PARTICLE_AMOUNT_> goodParticleArray_ = {};
-	
 	//ハンドル
 	uint32_t perfectParticleTextureHandle_ = 0u;
 	uint32_t greatPartucleTextureHandle_ = 0u;
 	uint32_t goodPartucleTextureHandle_ = 0u;
 	
+	//ポーズ
+	std::array<std::unique_ptr<Elysia::Sprite>, PauseIcon::Size> pauseSpriteArray_ = {};
+	uint8_t selectedPauseIconIndex_ = 0u;
+
+	//SE
 	//タップハンドル
 	int32_t tapSeHandle_ = -1;
 	//失敗

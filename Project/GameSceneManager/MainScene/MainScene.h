@@ -376,6 +376,20 @@ public:
 		return camera_;
 	}
 
+	/// <summary>
+	/// 中止設定
+	/// </summary>
+	inline void SetIsQuit() {
+		this->isQuit_ = true;
+	}
+
+	/// <summary>
+	/// 中止状態を取得
+	/// </summary>
+	/// <returns></returns>
+	inline bool GetIsQuit()const {
+		return isQuit_;
+	}
 
 private:
 	//背景
@@ -418,6 +432,8 @@ private:
 	//
 	std::unique_ptr<Player> player2_ = nullptr;
 
+	//演奏中止
+	bool isQuit_ = false;
 
 	//一時記録用
 	NoteJudgement::Record temporaryRecord_ = {};

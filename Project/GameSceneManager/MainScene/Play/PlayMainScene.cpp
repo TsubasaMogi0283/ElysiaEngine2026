@@ -35,14 +35,14 @@ void PlayMainScene::Initialize() {
 	difficulty_ = mainScene_->GetDifficulty();
 	musicHandle_ = mainScene_->GetMusicHandle();
 	jacketTextureHandle_ = mainScene_->GetjacketTextureHandle();
-	
+
 	//ノーマルタップノーツのモデルを読み込む
 	uint32_t normalNoteModelHandle = modelManager_->Load("Resources/Model/Sample/Cube", "Cube.obj");
 
 #pragma region ノーツの生成
 
 	//通常ノーツの生成
-	for (uint8_t i = 0u;i < NORMAL_NOTE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < NORMAL_NOTE_AMOUNT_; i++) {
 		std::unique_ptr<NormalTapNote> normalTapNote = std::make_unique<NormalTapNote>();
 		//初期化
 		normalTapNote->Initialize(normalNoteModelHandle);
@@ -53,7 +53,7 @@ void PlayMainScene::Initialize() {
 	}
 
 	//ハイパスロングノーツの生成
-	for (uint8_t i = 0u;i < HI_PASS_LONG_NOTE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < HI_PASS_LONG_NOTE_AMOUNT_; i++) {
 		std::unique_ptr<HighPassLongNote> hiPassLongNote = std::make_unique<HighPassLongNote>();
 		//初期化
 		hiPassLongNote->Initialize(normalNoteModelHandle);
@@ -64,7 +64,7 @@ void PlayMainScene::Initialize() {
 	}
 
 	//ローパスロングノーツの生成
-	for (uint8_t i = 0u;i < LOW_PASS_LONG_NOTE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < LOW_PASS_LONG_NOTE_AMOUNT_; i++) {
 		std::unique_ptr<LowPassLongNote> lowPassLongNote = std::make_unique<LowPassLongNote>();
 		//初期化
 		lowPassLongNote->Initialize(normalNoteModelHandle);
@@ -75,7 +75,7 @@ void PlayMainScene::Initialize() {
 	}
 
 	//トランスゲート8分ロングノーツの生成
-	for (uint8_t i = 0u;i < TRANS_GATE_EIGHTH_LONG_NOTE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < TRANS_GATE_EIGHTH_LONG_NOTE_AMOUNT_; i++) {
 		std::unique_ptr<TranceGateEighthLongNote> tranceGateEighthLongNote = std::make_unique<TranceGateEighthLongNote>();
 		//初期化
 		tranceGateEighthLongNote->Initialize(normalNoteModelHandle);
@@ -86,7 +86,7 @@ void PlayMainScene::Initialize() {
 	}
 
 	//トランスゲート16分ロングノーツの生成
-	for (uint8_t i = 0u;i < TRANS_GATE_SIXTEENTH_LONG_NOTE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < TRANS_GATE_SIXTEENTH_LONG_NOTE_AMOUNT_; i++) {
 		std::unique_ptr<TranceGateSixteenthLongNote> tranceGateSixteenthLongNote = std::make_unique<TranceGateSixteenthLongNote>();
 		//初期化
 		tranceGateSixteenthLongNote->Initialize(normalNoteModelHandle);
@@ -106,7 +106,7 @@ void PlayMainScene::Initialize() {
 	//何秒
 	uint8_t countNumber = 3u;
 	//カウントダウンの読み込み
-	for (uint8_t i = 0u;i < countNumber;i++) {
+	for (uint8_t i = 0u; i < countNumber; i++) {
 		numberTextureHandleVector.push_back(textureManager_->Load("Resources/Sprite/Number/CountDown/" + std::to_string(i + 1u) + ".png"));
 	}
 	//ポーズのアセット
@@ -116,7 +116,7 @@ void PlayMainScene::Initialize() {
 #pragma endregion
 
 	//レーンの座標を取得
-	for (uint8_t i = 0u;i < static_cast<uint8_t>(NoteLane::Place::Size);i++) {
+	for (uint8_t i = 0u; i < static_cast<uint8_t>(NoteLane::Place::Size); i++) {
 		lanePositionY_.push_back(mainScene_->GetJudgementLine()->GetLanePosition()[i]);
 		laneConditionArray_[i].place = static_cast<NoteLane::Place>(i);
 	}
@@ -128,9 +128,9 @@ void PlayMainScene::Initialize() {
 	goodPartucleTextureHandle_ = textureManager_->Load("Resources/External/Texture/Circle/circle.png");
 
 	//パーティクルの生成
-	for (uint8_t i = 0u;i < PARTICLE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < PARTICLE_AMOUNT_; i++) {
 		const std::string perfectParticleName = "PerfectParticle" + std::to_string(i);
-		perfectParticleArray_[i]=Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,perfectParticleName);
+		perfectParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease, perfectParticleName);
 		perfectParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		perfectParticleArray_[i]->TextureOverride(perfectParticleTextureHandle_);
 
@@ -141,7 +141,7 @@ void PlayMainScene::Initialize() {
 		perfectParticleArray_[i]->SetCount(10);
 
 		const std::string greatParticleName = "GreatParticle" + std::to_string(i);
-		greatParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,greatParticleName);
+		greatParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease, greatParticleName);
 		greatParticleArray_[i]->TextureOverride(greatPartucleTextureHandle_);
 		greatParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		greatParticleArray_[i]->SetTranslate({
@@ -151,7 +151,7 @@ void PlayMainScene::Initialize() {
 		greatParticleArray_[i]->SetCount(5);
 
 		const std::string goodParticleName = "GoodParticle" + std::to_string(i);
-		goodParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease,goodParticleName);
+		goodParticleArray_[i] = Elysia::Particle3D::Create(ParticleMoveType::NormalRelease, goodParticleName);
 		goodParticleArray_[i]->TextureOverride(goodPartucleTextureHandle_);
 		goodParticleArray_[i]->SetIsDynamicReleaseMode(true);
 		goodParticleArray_[i]->SetTranslate({
@@ -159,6 +159,29 @@ void PlayMainScene::Initialize() {
 			.y = lanePositionY_[i],
 			.z = 0.0f });
 		goodParticleArray_[i]->SetCount(5);
+	}
+
+
+	std::array<int32_t, PauseIcon::Size> pauseIconTextureHandleArray = {};
+	pauseIconTextureHandleArray[PauseIcon::Restart] = textureManager_->Load("Resources/Sprite/Pause/Restart.png");
+	pauseIconTextureHandleArray[PauseIcon::Retry] = textureManager_->Load("Resources/Sprite/Pause/Retry.png");
+	pauseIconTextureHandleArray[PauseIcon::Quit] = textureManager_->Load("Resources/Sprite/Pause/Quit.png");
+	float_t iconSize = textureManager_->GetTextureSize(pauseIconTextureHandleArray[PauseIcon::Restart]).x;
+	float_t iconInterval = iconSize + 20.0f;
+
+	//開始位置
+	const float_t START_POSITION_X = static_cast<float_t>(windowsSetup_->GetClientSize().x / 2.0f - iconSize);
+	for (int32_t i = 0; i < PauseIcon::Size; i++) {
+		//生成
+		pauseSpriteArray_[i] = Elysia::Sprite::Create(pauseIconTextureHandleArray[i]);
+		//座標の設定
+		Vector2 <float_t> position = {
+			.x = static_cast<float_t>(i) * iconInterval + START_POSITION_X,
+			.y = static_cast<float_t>(windowsSetup_->GetClientSize().y / 2.0f)};
+		pauseSpriteArray_[i]->SetPosition(position);
+		//アンカーポイントの設定
+		pauseSpriteArray_[i]->SetAnchorPoint({ .x = 0.5f,.y = 0.5f });
+
 	}
 
 	//タップハンドル
@@ -182,7 +205,7 @@ void PlayMainScene::Update() {
 
 	//プレイ中
 	if (isPlay_) {
-		
+
 		//入力処理
 		//上
 		Touch(laneConditionArray_[static_cast<uint8_t>(NoteLane::Place::Up)], DIK_R, DIK_I);
@@ -208,7 +231,7 @@ void PlayMainScene::Update() {
 		//記録
 		mainScene_->SetTemporaryRecord(record_);
 
-	} 
+	}
 	else {
 		//楽曲停止
 		miniAudio_->Stop(musicHandle_);
@@ -216,10 +239,10 @@ void PlayMainScene::Update() {
 		mainScene_->ChangeMainScene(std::make_unique<EndMainScene>());
 		return;
 	}
-	
+
 
 #ifdef _DEBUG
-	
+
 	ImGui::Begin("プレイシーン");
 	ImGui::Checkbox("上ボタン", &laneConditionArray_[static_cast<uint8_t>(NoteLane::Place::Up)].isHit);
 	ImGui::Checkbox("下ボタン", &laneConditionArray_[static_cast<uint8_t>(NoteLane::Place::Down)].isHit);
@@ -241,12 +264,12 @@ void PlayMainScene::Update() {
 	ImGui::InputFloat("楽曲再生時間", &musicTime_);
 	ImGui::InputFloat("楽曲の長さ", &musicLength_);
 	if (ImGui::TreeNode("判定")) {
-		
+
 		ImGui::TreePop();
 	}
 
 	if (ImGui::TreeNode("上レーン")) {
-		for (uint32_t i = 0u;i < NORMAL_NOTE_AMOUNT_;i++) {
+		for (uint32_t i = 0u; i < NORMAL_NOTE_AMOUNT_; i++) {
 			bool isUsed = normalTapNoteArray_[i]->GetIsUsed();
 			if (isUsed) {
 				float_t startTime = normalTapNoteArray_[i]->GetStartMoveTime();
@@ -306,7 +329,7 @@ void PlayMainScene::DrawObject3D(const Camera& camera, const BaseLight& baseLigh
 		}
 	}
 	//判定のパーティクル
-	for (uint8_t i = 0u;i < PARTICLE_AMOUNT_;i++) {
+	for (uint8_t i = 0u; i < PARTICLE_AMOUNT_; i++) {
 		perfectParticleArray_[i]->Draw(camera, baseLight);
 		greatParticleArray_[i]->Draw(camera, baseLight);
 		goodParticleArray_[i]->Draw(camera, baseLight);
@@ -314,10 +337,18 @@ void PlayMainScene::DrawObject3D(const Camera& camera, const BaseLight& baseLigh
 }
 
 void PlayMainScene::DrawSprite() {
+
+
 	//ポーズ中
 	if (isPause_) {
 		//アセットの描画
 		pauseAsset_->Draw();
+		//ポーズ時のアイコンの描画
+		if (!pauseAsset_->GetIsCountDown()) {
+			for (int32_t i = 0; i < PauseIcon::Size; i++) {
+				pauseSpriteArray_[i]->Draw();
+			}
+		}
 	}
 	//プレイ中
 	else {
@@ -467,7 +498,7 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				break;
 			}
 		}
-		
+
 		//タップ系
 		if (startNote.type == NoteType::NormalTap) {
 			//入力されたとき
@@ -497,7 +528,7 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 		}
 		//ロング系
 		else if (startNote.type == NoteType::HiPassLongStart) {
-			
+
 			//入力されたとき
 			if (laneCondition.isHold) {
 				//最も近いノーツのインデックスを記録
@@ -558,7 +589,7 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 				if (targetNote.place == NoteLane::Place::Down) {
 					perfectParticleArray_[static_cast<uint8_t>(NoteLane::Place::Down)]->SetIsRelease();
 				}
-				
+
 				//パーフェクトのUIを出す
 				mainScene_->GetJudgementLine()->SetReleaseUI(targetNote.place, targetNote.judgement);
 
@@ -652,7 +683,7 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 			}
 		}
 		else if (targetNote.type == NoteType::HiPassLongStart) {
-			
+
 			//判定の確定
 			bool isConfirmJudgement = false;
 			if (!targetNote.isLongStartJugged) {
@@ -766,8 +797,8 @@ void PlayMainScene::NoteFlow(std::vector<NoteInformation>& noteInformations, Lan
 
 
 			//ホールド中スコアが増加
-			if (laneCondition.isHold&&
-				(targetNote.arriveLineTime <= musicTime_&& musicTime_ <= targetNote.endArriveMoveTime_)) {
+			if (laneCondition.isHold &&
+				(targetNote.arriveLineTime <= musicTime_ && musicTime_ <= targetNote.endArriveMoveTime_)) {
 				laneCondition.isHoldLongNote = true;
 				//highPassLongNoteArray_[targetNote.poolIndex]->SetIsUsed(false);
 				record_.score += LONG_NOTE_SCORE_INCREASE_VALUE_;
@@ -909,6 +940,37 @@ void PlayMainScene::Pause() {
 	//ポーズ中
 	if (isPause_) {
 
+		//ポーズ時の選択
+		if (input_->IsTriggerKey(DIK_LEFT)) {
+			selectedPauseIconIndex_--;
+		}
+		if (input_->IsTriggerKey(DIK_RIGHT)) {
+			selectedPauseIconIndex_++;
+		}
+		selectedPauseIconIndex_ = std::clamp<int8_t>(selectedPauseIconIndex_, PauseIcon::Restart, PauseIcon::Quit);
+
+		//選択時アイコンが大きくなる
+		for (int32_t i = 0; i < PauseIcon::Size; i++) {
+			if (i == selectedPauseIconIndex_) {
+				pauseSpriteArray_[i]->SetScale({ .x = PAUSE_SELECTED_SCALE_, .y = PAUSE_SELECTED_SCALE_ });
+			}
+			else {
+				pauseSpriteArray_[i]->SetScale({ .x = PAUSE_UNSELECTED_SCALE_, .y = PAUSE_UNSELECTED_SCALE_ });
+			}
+		}
+
+		if(input_->IsTriggerKey(DIK_RETURN)) {
+			if(selectedPauseIconIndex_==PauseIcon::Restart) {
+				//カウント開始
+				pauseAsset_->SetIsCountDown(true);
+			}
+			else if(selectedPauseIconIndex_==PauseIcon::Quit) {
+				//終了処理
+				miniAudio_->Stop(musicHandle_);
+				mainScene_->SetIsQuit();
+			}
+		}
+
 		//再開処理
 		if (pauseAsset_->GetIsEnd()) {
 			//音量をもとに戻す
@@ -920,15 +982,11 @@ void PlayMainScene::Pause() {
 			//初期状態に戻す
 			pauseAsset_->SetIsEnd(false);
 		}
-
-		//ESCAPEで再開
-		if (input_->IsTriggerKey(DIK_ESCAPE)) {
-			//カウント開始
-			pauseAsset_->SetIsCountDown(true);
-		}
+		
 		//アセットの更新
 		pauseAsset_->Update();
-	} else {
+	}
+	else {
 		//ESCAPEかウィンドウの移動中の時
 		if (input_->IsTriggerKey(DIK_ESCAPE)) {
 			Stop();
@@ -962,18 +1020,20 @@ void PlayMainScene::Touch(LaneCondition& laneCondition, const uint8_t& inputLeft
 			mainScene_->GetPlayer2()->SetAttack(laneCondition.place);
 		}
 		//下攻撃
-		else if(laneCondition.place == NoteLane::Place::Down){
+		else if (laneCondition.place == NoteLane::Place::Down) {
 			mainScene_->GetPlayer1()->SetAttack(laneCondition.place);
 		}
 
-	} else {
+	}
+	else {
 		laneCondition.isHit = false;
 	}
 
 	//長押し
 	if (input_->IsPushKey(inputLeft) || input_->IsPushKey(inputRight)) {
 		laneCondition.isHold = true;
-	} else {
+	}
+	else {
 		laneCondition.isHold = false;
 	}
 }

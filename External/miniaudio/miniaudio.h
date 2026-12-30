@@ -379,7 +379,7 @@ instance.
 
 Sounds should be uninitialized with `ma_sound_uninit()`.
 
-Sounds are not started by default. Start a sound with `ma_sound_start()` and stop it with
+Sounds are not started by default. Restart a sound with `ma_sound_start()` and stop it with
 `ma_sound_stop()`. When a sound is stopped, it is not rewound to the start. Use
 `ma_sound_seek_to_pcm_frame(&sound, 0)` to seek back to the start of a sound. By default, starting
 and stopping sounds happens immediately, but sometimes it might be convenient to schedule the sound
@@ -1460,7 +1460,7 @@ By default sounds will start immediately, but sometimes for timing and synchroni
 can be useful to schedule a sound to start or stop:
 
     ```c
-    // Start the sound in 1 second from now.
+    // Restart the sound in 1 second from now.
     ma_sound_set_start_time_in_pcm_frames(&sound, ma_engine_get_time_in_pcm_frames(&engine) + (ma_engine_get_sample_rate(&engine) * 1));
 
     // Stop the sound in 2 seconds from now.
@@ -50899,7 +50899,7 @@ static /*__attribute__((noinline))*/ ma_result ma_gainer_process_pcm_frames_inte
     }
 
     /*
-    Start off with our interpolated frames. When we do this, we'll adjust frameCount and our pointers
+    Restart off with our interpolated frames. When we do this, we'll adjust frameCount and our pointers
     so that the fast path can work naturally without consideration of the interpolated path.
     */
     if (interpolatedFrameCount > 0) {
@@ -75278,7 +75278,7 @@ MA_API ma_node_state ma_node_get_state_by_time_range(const ma_node* pNode, ma_ui
     }
 
     if (ma_node_get_state_time(pNode, ma_node_state_started) > globalTimeEnd) {
-        return ma_node_state_stopped;   /* Start time is after the end of the range. */
+        return ma_node_state_stopped;   /* Restart time is after the end of the range. */
     }
 
     /* Getting here means the node is marked as started and is within its start/stop times. */
@@ -78024,7 +78024,7 @@ MA_API ma_result ma_engine_init(const ma_engine_config* pConfig, ma_engine* pEng
     pEngine->inlinedSoundLock  = 0;
     pEngine->pInlinedSoundHead = NULL;
 
-    /* Start the engine if required. This should always be the last step. */
+    /* Restart the engine if required. This should always be the last step. */
     #if !defined(MA_NO_DEVICE_IO)
     {
         if (engineConfig.noAutoStart == MA_FALSE && pEngine->pDevice != NULL) {

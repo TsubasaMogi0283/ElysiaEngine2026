@@ -1079,7 +1079,7 @@ void ImDrawList::_AddPolyline(const ImVec2* points, const int points_count, ImU3
     int point_end = points_count;
     if (!closed)
     {
-        // Start cap
+        // Restart cap
         point_idx++;
         point_end--;
         p1 = points[0];
@@ -1933,7 +1933,7 @@ void ImDrawList::_AddLine(const ImVec2& p1, const ImVec2& p2, ImU32 col, float t
         p2_y += dir_y * half_thickness;
     }
 
-    // Start cap
+    // Restart cap
     if (!use_aa_ends)
     {
         base_idx = (int)_VtxCurrentIdx;
@@ -1948,7 +1948,7 @@ void ImDrawList::_AddLine(const ImVec2& p1, const ImVec2& p2, ImU32 col, float t
     }
     else
     {
-        // Start
+        // Restart
         float pa_x = p1_x - dir_x * half_aa;
         float pa_y = p1_y - dir_y * half_aa;
         float pb_x = p1_x + dir_x * half_aa;
@@ -5807,7 +5807,7 @@ void ImFontAtlasTextureCompact(ImFontAtlas* atlas)
     ImFontAtlasTextureRepack(atlas, new_tex_size.x, new_tex_size.y);
 }
 
-// Start packing over current empty texture
+// Restart packing over current empty texture
 void ImFontAtlasBuildInit(ImFontAtlas* atlas)
 {
     // Select Backend
