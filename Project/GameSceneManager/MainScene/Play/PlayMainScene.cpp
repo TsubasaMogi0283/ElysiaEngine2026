@@ -964,6 +964,9 @@ void PlayMainScene::Pause() {
 				//カウント開始
 				pauseAsset_->SetIsCountDown(true);
 			}
+			else if(selectedPauseIconIndex_==PauseIcon::Retry) {
+				//もう一度最初から
+			}
 			else if(selectedPauseIconIndex_==PauseIcon::Quit) {
 				//終了処理
 				miniAudio_->Stop(musicHandle_);
